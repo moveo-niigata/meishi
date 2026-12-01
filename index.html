@@ -49,6 +49,24 @@
   .tag { display:inline-block; background:#e8ecf6; color:var(--navy); border-radius:20px; padding:2px 9px; font-size:12px; margin:2px 4px 0 0; }
   #busy { position:fixed; inset:0; background:#0006; z-index:20; display:none; align-items:center; justify-content:center; color:#fff; font-size:16px; }
   #busy.on { display:flex; }
+  #cam { position:fixed; inset:0; z-index:30; background:#000; display:none; }
+  #cam.on { display:block; }
+  #cam video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #cam .guide { position:absolute; left:6%; right:6%; top:50%; transform:translateY(-58%); aspect-ratio:91/55; border:2px solid #fffc; border-radius:10px; box-shadow:0 0 0 2000px #0005; pointer-events:none; }
+  #cam .flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .25s; }
+  #cam .flash.on { opacity:.8; transition:none; }
+  #cam .camTop { position:absolute; top:0; left:0; right:0; padding:14px; color:#fff; display:flex; justify-content:space-between; font-size:14px; text-shadow:0 1px 3px #000; }
+  #cam #camCount { font-weight:700; font-size:16px; }
+  #cam .camBar { position:absolute; left:0; right:0; bottom:0; padding:18px 20px 28px; display:flex; align-items:center; justify-content:space-between; background:linear-gradient(transparent,#000a); }
+  #cam .shutter { width:76px; height:76px; border-radius:50%; background:#fff; border:5px solid #fff8; background-clip:padding-box; }
+  #cam .shutter:active { transform:scale(.92); }
+  #cam .side { width:72px; height:52px; border-radius:10px; background:#0006; color:#fff; border:1px solid #fff8; font-size:13px; line-height:1.2; }
+  #cam .side:disabled { opacity:.35; }
+  .qi { display:flex; gap:10px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px; margin-bottom:8px; }
+  .qi img { width:76px; height:46px; object-fit:cover; border-radius:4px; background:#eee; flex:none; }
+  .qi .t { flex:1; min-width:0; } .qi .t div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .qi .st { font-size:12px; color:var(--muted); } .qi .st.err { color:var(--red); } .qi .st.ok { color:#15803d; }
+  .pend { display:block; background:#fef3c7; color:var(--warn); border-radius:8px; padding:10px; margin-bottom:8px; font-size:14px; }
   .fab { position:fixed; right:18px; bottom:22px; z-index:6; width:62px; height:62px; border-radius:50%; background:var(--navy); color:#fff; border:none; font-size:28px; box-shadow:0 4px 12px #0004; }
 </style>
 </head>
@@ -73,22 +91,22 @@
       <input id="q" type="search" placeholder="名前・会社・メモで検索" oninput="renderList()">
       <div class="count" id="count">読み込み中…</div>
     </div>
+    <a id="pend" class="pend" style="display:none" onclick="showQueue()"></a>
     <div id="list"></div>
     <div style="height:80px"></div>
   </section>
 
-  <!-- 撮影 -->
-  <section id="v-shot" class="view">
-    <div class="shot" id="shotFront">
-      <div class="lbl">📷 表面を撮る</div><div class="d" style="font-size:12px;color:#6b7280">名刺を画面いっぱいに・まっすぐ</div>
-      <input type="file" accept="image/*" capture="environment" onchange="pick(event,'front')">
+  <!-- 撮った名刺の一覧（読み取り→確認待ち） -->
+  <section id="v-queue" class="view">
+    <div class="note info">写真は保存しません。文字を読み取ったら捨てます。</div>
+    <div id="queue"></div>
+    <button class="btn" onclick="startCam()">📷 続けて撮る</button>
+    <div class="shot">
+      <div class="lbl">アルバムから選ぶ（複数可）</div>
+      <input type="file" accept="image/*" multiple onchange="pickFiles(event)">
     </div>
-    <div class="shot" id="shotBack">
-      <div class="lbl">裏面も撮る（任意）</div>
-      <input type="file" accept="image/*" capture="environment" onchange="pick(event,'back')">
-    </div>
-    <button class="btn" id="readBtn" onclick="readCard()" disabled>読み取る</button>
     <button class="btn sub" onclick="manualEntry()">写真なしで手入力する</button>
+    <div style="height:30px"></div>
   </section>
 
   <!-- 確認・編集 -->
@@ -97,7 +115,8 @@
     <div id="editImg" class="imgs"></div>
     <form id="form" onsubmit="return false"></form>
     <button class="btn" onclick="save()">保存する</button>
-    <button class="btn sub" onclick="cancelEdit()">やめる</button>
+    <button class="btn sub" onclick="cancelEdit()" id="cancelBtn">やめる</button>
+    <button class="btn danger" onclick="skipItem()" id="skipBtn" style="display:none">この名刺は登録しない</button>
     <div style="height:30px"></div>
   </section>
 
@@ -114,6 +133,19 @@
   </section>
 </main>
 
+<!-- 連続撮影（アプリ内カメラ） -->
+<div id="cam">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="guide"></div>
+  <div class="flash" id="flash"></div>
+  <div class="camTop"><span id="camCount">0枚</span><span id="camHint">名刺を枠に合わせてシャッター</span></div>
+  <div class="camBar">
+    <button class="side" id="backBtn2" onclick="shoot(true)" disabled>直前の<br>裏面</button>
+    <button class="shutter" onclick="shoot(false)" aria-label="撮る"></button>
+    <button class="side" onclick="stopCam(true)">完了</button>
+  </div>
+</div>
+
 <button class="fab" id="fab" onclick="goShot()" aria-label="名刺を追加">＋</button>
 <div id="busy"><span id="busyMsg">処理中…</span></div>
 
@@ -125,14 +157,15 @@ var FIELDS = [
   ['kana','ふりがな','',1], ['fax','FAX','tel',1], ['zip','郵便番号','',1], ['address','住所','',1],
   ['url','URL','url',1], ['tags','タグ（空白区切り）','',1]
 ];
-var cards = [], shots = {front:null, back:null}, editing = null, current = null, fromShot = false, isNew = false;
+var cards = [], editing = null, current = null, fromShot = false, isNew = false;
+var queue = [], qItem = null, stream = null, active = 0, MAX_ACTIVE = 2; // 撮った名刺の待ち行列（写真は端末のメモリだけ・保存しない）
 function uuid(){ return (crypto.randomUUID ? crypto.randomUUID() : 'x'+Date.now()+Math.random().toString(16).slice(2)); }
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function busy(on,msg){ $('busy').classList.toggle('on',on); if(msg) $('busyMsg').textContent=msg; }
 function show(v,title){
-  ['setup','list','shot','edit','det'].forEach(function(n){ $('v-'+n).classList.toggle('on',n===v); });
+  ['setup','list','queue','edit','det'].forEach(function(n){ $('v-'+n).classList.toggle('on',n===v); });
   $('title').textContent = title||'名刺管理';
   $('backBtn').style.display = v==='list'?'none':'';
   $('fab').style.display = v==='list'?'':'none';
@@ -191,6 +224,9 @@ function renderList(){
     return q.every(function(w){ return hay.indexOf(w)>=0 || hayN.indexOf(w.replace(/-/g,''))>=0; });
   });
   $('count').textContent = cards.length + '件中 ' + hit.length + '件';
+  var np = pendingCount();
+  $('pend').style.display = np ? '' : 'none';
+  $('pend').textContent = '撮った名刺が ' + np + ' 枚、確認待ちです（タップで開く）';
   $('list').innerHTML = hit.slice(0,300).map(function(c){
     return '<div class="item" onclick="openCard(\''+c.id+'\')"><div class="n">'+esc(c.name||'（氏名なし）')+
       ' <span class="d">'+esc(c.title)+'</span></div><div class="c">'+esc(c.company)+(c.department?' '+esc(c.department):'')+
@@ -199,22 +235,63 @@ function renderList(){
 }
 function goList(){ if(editing) cancelEdit(); else show('list'); }
 
-/* 撮影 */
-function goShot(){
-  shots = {front:null, back:null};
-  ['shotFront','shotBack'].forEach(function(id){ var im=$(id).querySelector('img'); if(im) im.remove(); });
-  $('readBtn').disabled = true;
-  show('shot','名刺を追加');
+/* 撮影（連続撮影・2026-12-01）
+   ＋ → アプリ内カメラ。シャッターを続けて押すだけで何枚でも撮れる。
+   撮った名刺は裏で順に読み取り（同時に2枚まで）、撮り終えたら1枚ずつ確認して保存する。
+   写真は端末のメモリにだけ持ち、保存したら捨てる（Apps Script 側も保存しない）。 */
+function pendingCount(){ return queue.filter(function(q){ return q.state!=='saved'; }).length; }
+function goShot(){ if (pendingCount()) showQueue(); else startCam(); }
+function showQueue(){ show('queue','撮った名刺'); renderQueue(); }
+function startCam(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alert('このブラウザではアプリ内カメラが使えません。「アルバムから選ぶ」を使ってください'); showQueue(); return; }
+  navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080} } })
+    .then(function(s){
+      stream = s; $('video').srcObject = s;
+      $('cam').classList.add('on'); updateCamBar();
+    }).catch(function(e){
+      alert('カメラを使えません（'+(e&&e.name||e)+'）。カメラの許可を確認するか、「アルバムから選ぶ」を使ってください');
+      showQueue();
+    });
 }
-function pick(ev, side){
-  var f = ev.target.files[0]; if(!f) return;
-  resize(f,1600).then(function(dataUrl){
-    shots[side] = dataUrl.split(',')[1];
-    var box = $(side==='front'?'shotFront':'shotBack');
-    var im = box.querySelector('img') || document.createElement('img');
-    im.src = dataUrl; box.insertBefore(im, box.firstChild);
-    $('readBtn').disabled = !shots.front;
-  }).catch(fail);
+function stopCam(toQueue){
+  if (stream) stream.getTracks().forEach(function(t){ t.stop(); });
+  stream = null; $('video').srcObject = null; $('cam').classList.remove('on');
+  pump(); // 撮影中は最後の1枚を裏面待ちで止めているので、ここで流す
+  if (toQueue) { if (queue.length) showQueue(); else show('list'); }
+}
+document.addEventListener('visibilitychange', function(){ // 別アプリへ移ったらカメラを止める
+  if (document.hidden && stream) stopCam(true);
+});
+function updateCamBar(){
+  var n = queue.filter(function(q){ return q.state!=='saved'; }).length, last = queue[queue.length-1];
+  $('camCount').textContent = n + '枚';
+  $('backBtn2').disabled = !(last && !last.back && last.state==='wait');
+}
+function shoot(asBack){
+  var v = $('video'); if (!v.videoWidth) return;
+  var cv = document.createElement('canvas'), s = Math.min(1, 1600/Math.max(v.videoWidth, v.videoHeight));
+  cv.width = Math.round(v.videoWidth*s); cv.height = Math.round(v.videoHeight*s);
+  cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+  var b64 = toJpeg(cv).split(',')[1];
+  $('flash').classList.add('on'); setTimeout(function(){ $('flash').classList.remove('on'); }, 60);
+  if (navigator.vibrate) navigator.vibrate(30);
+  var last = queue[queue.length-1];
+  if (asBack && last && !last.back && last.state==='wait') { last.back = b64; $('camHint').textContent = '裏面を足しました'; }
+  else { addItem(b64); $('camHint').textContent = '次の名刺をどうぞ'; }
+  updateCamBar(); pump();
+}
+function toJpeg(cv){
+  var q = 0.85, d = cv.toDataURL('image/jpeg', q);
+  while (d.length > 1500000 && q > 0.4) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); } // 約1.1MBまで
+  return d;
+}
+function addItem(front){ queue.push({ id:uuid(), front:front, back:null, state:'wait' }); }
+function pickFiles(ev){
+  var fs = Array.prototype.slice.call(ev.target.files||[]); ev.target.value = '';
+  if (!fs.length) return;
+  busy(true,'写真を読み込み中…');
+  fs.reduce(function(p,f){ return p.then(function(){ return resize(f,1600).then(function(d){ addItem(d.split(',')[1]); }); }); }, Promise.resolve())
+    .then(function(){ busy(false); pump(); showQueue(); }).catch(fail);
 }
 function resize(file, max){
   return new Promise(function(ok,ng){
@@ -225,23 +302,76 @@ function resize(file, max){
       cv.width = Math.round(img.naturalWidth*s); cv.height = Math.round(img.naturalHeight*s);
       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
       URL.revokeObjectURL(url);
-      var q = 0.85, d = cv.toDataURL('image/jpeg', q);
-      while (d.length > 1500000 && q > 0.4) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); } // 約1.1MBまで
-      ok(d);
+      ok(toJpeg(cv));
     };
     img.onerror = function(){ ng(new Error('画像を読み込めません')); };
     img.src = url;
   });
 }
-function readCard(){
-  busy(true,'読み取り中…（10〜20秒）');
-  run('extractCard', shots.front, shots.back).then(function(r){
-    busy(false); fromShot = true;
-    openEdit(r.card, r.warning, r.duplicates);
-  }).catch(fail);
+/* 読み取りを順に流す。撮影中は最後の1枚を「裏面が来るかも」で待たせる */
+function pump(){
+  while (active < MAX_ACTIVE) {
+    var it = queue.find(function(q, i){ return q.state==='wait' && !(stream && i===queue.length-1); });
+    if (!it) break;
+    it.state = 'reading'; active++;
+    (function(it){
+      run('extractCard', it.front, it.back).then(function(r){
+        it.card = r.card; it.warning = r.warning; it.dups = r.duplicates; it.state = 'ready';
+      }).catch(function(e){
+        it.state = 'error'; it.err = String(e&&e.message||e);
+      }).then(function(){ active--; saveQueue(); refreshQueueViews(); pump(); });
+    })(it);
+  }
+  refreshQueueViews();
 }
+function refreshQueueViews(){
+  if ($('v-queue').classList.contains('on')) renderQueue();
+  if ($('v-list').classList.contains('on')) renderList();
+  if (stream) updateCamBar();
+}
+function renderQueue(){
+  var rest = queue.filter(function(q){ return q.state!=='saved'; });
+  var ST = { wait:'読み取り待ち', reading:'読み取り中…', ready:'確認して保存 ›', error:'読み取り失敗（タップで再試行）', saved:'保存済み' };
+  $('queue').innerHTML = rest.length ? rest.map(function(q){
+    var c = q.card||{}, nm = c.name || c.company || '';
+    return '<div class="qi" onclick="openItem(\''+q.id+'\')">'+
+      (q.front ? '<img src="data:image/jpeg;base64,'+q.front+'">' : '<img alt="">')+
+      '<div class="t"><div>'+esc(nm||'（未読み取り）')+'</div>'+
+      '<div class="st'+(q.state==='error'?' err':q.state==='ready'?' ok':'')+'">'+ST[q.state]+(q.back?'・裏面あり':'')+'</div></div></div>';
+  }).join('') : '<div class="count">確認待ちの名刺はありません</div>';
+  $('title').textContent = '撮った名刺（' + rest.length + '枚）';
+}
+function openItem(id){
+  var it = queue.find(function(q){ return q.id===id; }); if(!it) return;
+  if (it.state==='error') { it.state='wait'; pump(); return; }
+  if (it.state!=='ready') return;
+  qItem = it; fromShot = true;
+  openEdit(it.card, it.warning, it.dups);
+}
+function nextItem(){
+  var nx = queue.find(function(q){ return q.state==='ready'; });
+  if (nx) openItem(nx.id);
+  else if (pendingCount()) showQueue();
+  else { queue = []; saveQueue(); show('list'); renderList(); }
+}
+function skipItem(){
+  if (!qItem || !confirm('この名刺は登録しません。よろしいですか？')) return;
+  qItem.state = 'saved'; qItem.front = qItem.back = null; qItem = null; editing = null; isNew = false;
+  saveQueue(); nextItem();
+}
+/* 読み取り済みの結果（文字だけ・写真なし）は端末に残し、画面を閉じても消えないようにする */
+function saveQueue(){
+  var keep = queue.filter(function(q){ return q.state==='ready'; }).map(function(q){ return {id:q.id, card:q.card, warning:q.warning, dups:q.dups, state:'ready'}; });
+  if (keep.length) localStorage.setItem('meishi_queue', JSON.stringify(keep)); else localStorage.removeItem('meishi_queue');
+}
+function loadQueue(){
+  try { queue = JSON.parse(localStorage.getItem('meishi_queue')||'[]'); } catch(e){ queue = []; }
+}
+window.addEventListener('beforeunload', function(e){
+  if (queue.some(function(q){ return q.state==='wait'||q.state==='reading'||q.state==='error'; })) { e.preventDefault(); e.returnValue=''; }
+});
 function manualEntry(){
-  fromShot = false;
+  fromShot = false; qItem = null;
   var d = new Date(); var t = d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
   openEdit({exchanged:t}, '', []);
 }
@@ -257,7 +387,9 @@ function openEdit(card, warning, dups){
     dups.map(function(d){ return esc(d.name)+'（'+esc(d.company)+'・'+esc(d.exchanged)+'）'; }).join('<br>')+'</div>';
   if (fromShot && isNew) notes += '<div class="note info">読み取り結果です。間違いを直して保存してください。</div>';
   $('editNotes').innerHTML = notes;
-  $('editImg').innerHTML = (fromShot && shots.front) ? '<img src="data:image/jpeg;base64,'+shots.front+'">' : '';
+  $('editImg').innerHTML = (fromShot && qItem && qItem.front) ? '<img src="data:image/jpeg;base64,'+qItem.front+'">' : '';
+  $('skipBtn').style.display = qItem ? '' : 'none';
+  $('cancelBtn').textContent = qItem ? 'あとで確認する' : 'やめる';
   if (editing.ocrText) $('editImg').innerHTML += '<details><summary>読み取った全文（コピーして欄に貼れます）</summary><pre style="white-space:pre-wrap;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;user-select:text">'+esc(editing.ocrText)+'</pre></details>';
   function fld(f){
     var v = esc(editing[f[0]]), t = f[2];
@@ -280,14 +412,15 @@ function save(){
     var i = cards.findIndex(function(c){ return c.id===saved.id; });
     if (i>=0) cards[i]=saved; else cards.unshift(saved);
     editing = null; fromShot = false; isNew = false;
+    if (qItem) { // 連続撮影の分：写真を捨てて次の名刺へ
+      qItem.state = 'saved'; qItem.front = qItem.back = null; qItem = null; saveQueue();
+      renderList(); nextItem(); return;
+    }
     renderList(); openCard(saved.id);
   }).catch(function(e){ fail(new Error((e&&e.message||e)+'\n入力内容は残っています。電波のよい所で「保存する」をもう一度押してください（二重登録にはなりません）')); });
 }
 function cancelEdit(){
-  if (editing && isNew && (editing.frontId||editing.backId)) {
-    if (!confirm('保存せずに戻ります。撮った写真は消します。よろしいですか？')) return;
-    run('discardImages', editing.frontId||'', editing.backId||'');
-  }
+  if (qItem) { qItem = null; editing = null; fromShot = false; isNew = false; showQueue(); return; } // 確認待ちのまま残す
   var id = editing && !isNew && editing.id; editing = null; fromShot = false; isNew = false;
   if (id) openCard(id); else show('list');
 }
@@ -317,7 +450,7 @@ function openCard(id){
     $('detImgs').innerHTML = urls.map(function(u){ return '<img src="'+u+'">'; }).join('');
   }).catch(function(){ $('detImgs').innerHTML = '<div class="count">画像を開けませんでした</div>'; });
 }
-function editCurrent(){ fromShot = false; openEdit(current, '', []); }
+function editCurrent(){ fromShot = false; qItem = null; openEdit(current, '', []); }
 function del(){
   if (!confirm(current.name+' さんの名刺を削除します。よろしいですか？')) return;
   busy(true,'削除中…');
@@ -351,6 +484,7 @@ function vcard(){
   document.body.appendChild(a); a.click(); a.remove();
 }
 
+loadQueue();
 start();
 window.addEventListener('hashchange', function(){ if (location.hash.indexOf('k=')>=0) start(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
