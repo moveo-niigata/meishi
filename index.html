@@ -171,7 +171,7 @@ function show(v,title){
   $('fab').style.display = v==='list'?'':'none';
   window.scrollTo(0,0);
 }
-var ACTIONS = {listCards:'list', extractCard:'extract', saveCard:'save', deleteCard:'delete', discardImages:'discard', getImage:'image'};
+var ACTIONS = {listCards:'list', extractCard:'extract', parseText:'parse', saveCard:'save', deleteCard:'delete', discardImages:'discard', getImage:'image'};
 function cfg(){ return { u: localStorage.getItem('meishi_u'), k: localStorage.getItem('meishi_k') }; }
 function run(fn){ // Apps Script の API を呼ぶ（鍵つき POST。text/plain なので事前確認なしで届く）
   var args = Array.prototype.slice.call(arguments,1), c = cfg();
@@ -239,7 +239,8 @@ function goList(){ if(editing) cancelEdit(); else show('list'); }
    ＋ → アプリ内カメラ。シャッターを続けて押すだけで何枚でも撮れる。
    撮った名刺は裏で順に読み取り（同時に2枚まで）、撮り終えたら1枚ずつ確認して保存する。
    写真は端末のメモリにだけ持ち、保存したら捨てる（Apps Script 側も保存しない）。 */
-function pendingCount(){ return queue.filter(function(q){ return q.state!=='saved'; }).length; }
+function isDone(q){ return q.state==='saved' || q.state==='merged'; } // merged＝前の名刺の裏面としてまとめた
+function pendingCount(){ return queue.filter(function(q){ return !isDone(q); }).length; }
 function goShot(){ if (pendingCount()) showQueue(); else startCam(); }
 function showQueue(){ show('queue','撮った名刺'); renderQueue(); }
 function startCam(){
@@ -263,7 +264,7 @@ document.addEventListener('visibilitychange', function(){ // 別アプリへ移�
   if (document.hidden && stream) stopCam(true);
 });
 function updateCamBar(){
-  var n = queue.filter(function(q){ return q.state!=='saved'; }).length, last = queue[queue.length-1];
+  var n = pendingCount(), last = queue[queue.length-1];
   $('camCount').textContent = n + '枚';
   $('backBtn2').disabled = !(last && !last.back && last.state==='wait');
 }
@@ -316,13 +317,62 @@ function pump(){
     it.state = 'reading'; active++;
     (function(it){
       run('extractCard', it.front, it.back).then(function(r){
-        it.card = r.card; it.warning = r.warning; it.dups = r.duplicates; it.state = 'ready';
+        it.card = r.card; it.warning = r.warning; it.dups = r.duplicates; it.state = 'ready'; it.checked = !!it.back; // 裏面つきで撮った分は照合不要
       }).catch(function(e){
         it.state = 'error'; it.err = String(e&&e.message||e);
-      }).then(function(){ active--; saveQueue(); refreshQueueViews(); pump(); });
+      }).then(function(){ active--; pairBacks(); saveQueue(); refreshQueueViews(); pump(); });
     })(it);
   }
   refreshQueueViews();
+}
+
+/* 裏面の自動判定（2026-12-01）
+   シャッターで撮った裏面も、読み取った後に1つ前の名刺と比べて裏面と分かれば、その名刺にまとめる。
+   まちがえたときは確認画面の「裏面ではない」で分け直せる。 */
+function digitsOf(c){ return [c.tel,c.mobile,c.fax].join('/').split('/').map(function(x){ return x.replace(/\D/g,''); }).filter(function(x){ return x.length>=9; }); }
+function hostOf(u){ return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0]; }
+function isBackOf(b, f){
+  var fd = digitsOf(f), bd = digitsOf(b);
+  if (bd.some(function(x){ return fd.indexOf(x)>=0; })) return true;                       // 電話・FAXが同じ
+  if (b.email && f.email && b.email.toLowerCase()===f.email.toLowerCase()) return true;      // メールが同じ
+  if (b.url && f.url && hostOf(b.url) && hostOf(b.url)===hostOf(f.url)) return true;         // URLが同じ
+  if (!b.name && !b.company && !bd.length && !b.email) return true;                           // 連絡先も名前も無い面（事業紹介など）
+  var t = String(b.ocrText||'').replace(/\s/g,''), jp = (t.match(/[ぁ-んァ-ヶ一-龯]/g)||[]).length;
+  if (!b.name && f.name && t.length && jp/t.length < 0.1) return true;                        // ほぼ英字だけの面
+  return false;
+}
+function pairBacks(){
+  for (var i = 0; i < queue.length; i++) {
+    var cur = queue[i];
+    if (cur.merging) return;                                 // まとめ中は後ろを待つ（順番が崩れないように）
+    if (cur.state!=='ready' || cur.checked) { if (cur.state==='wait'||cur.state==='reading') return; continue; }
+    var prev = null;
+    for (var j = i-1; j >= 0; j--) if (queue[j].state!=='merged') { prev = queue[j]; break; }
+    if (!prev || cur.noMerge || prev.state==='saved' || prev.state==='error' || prev.back || prev.backCard || prev===qItem) { cur.checked = true; continue; }
+    if (prev.state!=='ready' || !prev.checked) return;       // 前の名刺の読み取り待ち
+    cur.checked = true;
+    if (!isBackOf(cur.card||{}, prev.card||{})) continue;
+    mergeBack(prev, cur); return;
+  }
+}
+function mergeBack(f, b){
+  f.merging = true;
+  run('parseText', (f.card.ocrText||'') + '\n' + (b.card.ocrText||'')).then(function(r){
+    f.frontCard = f.card; f.frontDups = f.dups; f.frontWarning = f.warning;
+    f.backCard = b.card; f.mergedItem = b;
+    f.card = r.card; f.dups = r.duplicates; f.warning = '';
+    b.state = 'merged';
+  }).catch(function(){ /* まとめられなければ別の名刺のまま */ })
+    .then(function(){ f.merging = false; pairBacks(); saveQueue(); refreshQueueViews(); });
+}
+function splitBack(){
+  var f = qItem; if (!f || !f.backCard) return;
+  var b = f.mergedItem;
+  if (!b) { b = { id:uuid(), front:null, back:null }; queue.splice(queue.indexOf(f)+1, 0, b); }
+  b.state = 'ready'; b.checked = true; b.noMerge = true; b.card = f.backCard; b.warning = ''; b.dups = [];
+  f.card = f.frontCard; f.dups = f.frontDups || []; f.warning = f.frontWarning || '';
+  f.frontCard = f.backCard = f.mergedItem = null;
+  saveQueue(); openItem(f.id);
 }
 function refreshQueueViews(){
   if ($('v-queue').classList.contains('on')) renderQueue();
@@ -330,26 +380,26 @@ function refreshQueueViews(){
   if (stream) updateCamBar();
 }
 function renderQueue(){
-  var rest = queue.filter(function(q){ return q.state!=='saved'; });
+  var rest = queue.filter(function(q){ return !isDone(q); });
   var ST = { wait:'読み取り待ち', reading:'読み取り中…', ready:'確認して保存 ›', error:'読み取り失敗（タップで再試行）', saved:'保存済み' };
   $('queue').innerHTML = rest.length ? rest.map(function(q){
-    var c = q.card||{}, nm = c.name || c.company || '';
+    var c = q.card||{}, nm = c.name || c.company || '', busyQ = q.state==='ready' && (!q.checked || q.merging);
     return '<div class="qi" onclick="openItem(\''+q.id+'\')">'+
       (q.front ? '<img src="data:image/jpeg;base64,'+q.front+'">' : '<img alt="">')+
       '<div class="t"><div>'+esc(nm||'（未読み取り）')+'</div>'+
-      '<div class="st'+(q.state==='error'?' err':q.state==='ready'?' ok':'')+'">'+ST[q.state]+(q.back?'・裏面あり':'')+'</div></div></div>';
+      '<div class="st'+(q.state==='error'?' err':q.state==='ready'&&!busyQ?' ok':'')+'">'+(busyQ?'裏面か確認中…':ST[q.state])+(q.back||q.backCard?'・裏面あり':'')+'</div></div></div>';
   }).join('') : '<div class="count">確認待ちの名刺はありません</div>';
   $('title').textContent = '撮った名刺（' + rest.length + '枚）';
 }
 function openItem(id){
   var it = queue.find(function(q){ return q.id===id; }); if(!it) return;
   if (it.state==='error') { it.state='wait'; pump(); return; }
-  if (it.state!=='ready') return;
+  if (it.state!=='ready' || !it.checked || it.merging) return;
   qItem = it; fromShot = true;
   openEdit(it.card, it.warning, it.dups);
 }
 function nextItem(){
-  var nx = queue.find(function(q){ return q.state==='ready'; });
+  var nx = queue.find(function(q){ return q.state==='ready' && q.checked && !q.merging; });
   if (nx) openItem(nx.id);
   else if (pendingCount()) showQueue();
   else { queue = []; saveQueue(); show('list'); renderList(); }
@@ -361,11 +411,15 @@ function skipItem(){
 }
 /* 読み取り済みの結果（文字だけ・写真なし）は端末に残し、画面を閉じても消えないようにする */
 function saveQueue(){
-  var keep = queue.filter(function(q){ return q.state==='ready'; }).map(function(q){ return {id:q.id, card:q.card, warning:q.warning, dups:q.dups, state:'ready'}; });
+  var keep = queue.filter(function(q){ return q.state==='ready'; }).map(function(q){
+    return {id:q.id, card:q.card, warning:q.warning, dups:q.dups, state:'ready', noMerge:q.noMerge,
+      frontCard:q.frontCard||null, frontDups:q.frontDups||null, frontWarning:q.frontWarning||'', backCard:q.backCard||null};
+  });
   if (keep.length) localStorage.setItem('meishi_queue', JSON.stringify(keep)); else localStorage.removeItem('meishi_queue');
 }
 function loadQueue(){
   try { queue = JSON.parse(localStorage.getItem('meishi_queue')||'[]'); } catch(e){ queue = []; }
+  queue.forEach(function(q){ q.checked = true; }); // 開き直した分は照合済みとして扱う（裏面の分け直しは splitBack が行を足す）
 }
 window.addEventListener('beforeunload', function(e){
   if (queue.some(function(q){ return q.state==='wait'||q.state==='reading'||q.state==='error'; })) { e.preventDefault(); e.returnValue=''; }
@@ -385,9 +439,13 @@ function openEdit(card, warning, dups){
   if (warning) notes += '<div class="note warn">'+esc(warning)+'</div>';
   if (dups && dups.length) notes += '<div class="note warn">同じ人が登録済みかもしれません：<br>'+
     dups.map(function(d){ return esc(d.name)+'（'+esc(d.company)+'・'+esc(d.exchanged)+'）'; }).join('<br>')+'</div>';
+  if (qItem && qItem.backCard) notes += '<div class="note info">次に撮った1枚を、この名刺の裏面と判断してまとめました。'+
+    '<button class="btn sub" style="margin-top:8px;padding:9px" onclick="splitBack()">裏面ではない（別の名刺に分ける）</button></div>';
   if (fromShot && isNew) notes += '<div class="note info">読み取り結果です。間違いを直して保存してください。</div>';
   $('editNotes').innerHTML = notes;
-  $('editImg').innerHTML = (fromShot && qItem && qItem.front) ? '<img src="data:image/jpeg;base64,'+qItem.front+'">' : '';
+  var backImg = qItem && (qItem.back || (qItem.backCard && qItem.mergedItem && qItem.mergedItem.front));
+  $('editImg').innerHTML = (fromShot && qItem && qItem.front) ? '<img src="data:image/jpeg;base64,'+qItem.front+'">'+
+    (backImg ? '<img src="data:image/jpeg;base64,'+backImg+'">' : '') : '';
   $('skipBtn').style.display = qItem ? '' : 'none';
   $('cancelBtn').textContent = qItem ? 'あとで確認する' : 'やめる';
   if (editing.ocrText) $('editImg').innerHTML += '<details><summary>読み取った全文（コピーして欄に貼れます）</summary><pre style="white-space:pre-wrap;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;user-select:text">'+esc(editing.ocrText)+'</pre></details>';
@@ -413,7 +471,7 @@ function save(){
     if (i>=0) cards[i]=saved; else cards.unshift(saved);
     editing = null; fromShot = false; isNew = false;
     if (qItem) { // 連続撮影の分：写真を捨てて次の名刺へ
-      qItem.state = 'saved'; qItem.front = qItem.back = null; qItem = null; saveQueue();
+      qItem.state = 'saved'; qItem.front = qItem.back = null; if (qItem.mergedItem) qItem.mergedItem.front = null; qItem = null; saveQueue();
       renderList(); nextItem(); return;
     }
     renderList(); openCard(saved.id);
