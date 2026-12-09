@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#1f2a44">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-moveo-32.png">
@@ -12,171 +12,132 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>名刺管理</title>
 <style>
-  :root { --navy:#1f2a44; --navy2:#34456e; --bg:#f4f5f8; --line:#d9dce3; --muted:#6b7280; --warn:#b45309; --red:#b91c1c; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:#111; font-size:16px; }
-  header { position:sticky; top:0; z-index:5; background:var(--navy); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px; }
-  header h1 { font-size:17px; margin:0; flex:1; }
-  header button { background:none; border:1px solid #fff6; color:#fff; border-radius:8px; padding:6px 10px; font-size:14px; }
-  main { padding:12px; max-width:640px; margin:0 auto; }
-  .view { display:none; } .view.on { display:block; }
-  input, textarea, select { width:100%; font-size:16px; padding:10px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-  textarea { min-height:70px; }
-  details { margin-top:14px; } summary { color:var(--navy); font-size:14px; padding:6px 0; }
-  label.f { display:block; font-size:12px; color:var(--muted); margin:10px 0 3px; }
-  .btn { display:block; width:100%; padding:13px; font-size:16px; border:none; border-radius:10px; background:var(--navy); color:#fff; margin-top:12px; }
-  .btn.sub { background:#fff; color:var(--navy); border:1px solid var(--navy); }
-  .btn.danger { background:#fff; color:var(--red); border:1px solid var(--red); }
-  .btn:disabled { opacity:.5; }
-  .row2 { display:flex; gap:8px; } .row2 > * { flex:1; }
-  .search { position:sticky; top:52px; z-index:4; background:var(--bg); padding-bottom:8px; }
-  .count { font-size:12px; color:var(--muted); margin:4px 2px 8px; }
-  .item { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; }
-  .item .n { font-weight:600; } .item .c { font-size:14px; color:#333; } .item .d { font-size:12px; color:var(--muted); }
-  .shot { border:2px dashed var(--line); border-radius:10px; background:#fff; text-align:center; padding:14px; margin-top:10px; position:relative; }
-  .shot img { max-width:100%; max-height:220px; border-radius:6px; display:block; margin:0 auto; }
-  .shot input { position:absolute; inset:0; opacity:0; }
-  .shot .lbl { color:var(--navy); font-weight:600; }
-  .note { font-size:13px; padding:10px; border-radius:8px; margin-top:10px; }
-  .note.warn { background:#fef3c7; color:var(--warn); }
-  .note.info { background:#e8ecf6; color:var(--navy); }
-  .det h2 { margin:6px 0 2px; font-size:22px; } .det .kana { color:var(--muted); font-size:13px; }
-  .det .co { margin-top:6px; }
-  .kv { background:#fff; border:1px solid var(--line); border-radius:10px; margin-top:12px; }
-  .kv div { padding:10px 12px; border-top:1px solid var(--line); } .kv div:first-child { border-top:none; }
-  .kv .k { font-size:11px; color:var(--muted); display:block; } .kv a { color:var(--navy2); word-break:break-all; }
-  .imgs img { width:100%; border-radius:8px; margin-top:10px; border:1px solid var(--line); }
-  #editImg img { width:auto; max-width:100%; max-height:180px; display:block; margin:10px auto 0; }
-  .tag { display:inline-block; background:#e8ecf6; color:var(--navy); border-radius:20px; padding:2px 9px; font-size:12px; margin:2px 4px 0 0; }
-  #busy { position:fixed; inset:0; background:#0006; z-index:20; display:none; align-items:center; justify-content:center; color:#fff; font-size:16px; }
-  #busy.on { display:flex; }
-  #cam { position:fixed; inset:0; z-index:30; background:#000; display:none; }
-  #cam.on { display:block; }
-  #cam video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  #cam .guide { position:absolute; left:6%; right:6%; top:50%; transform:translateY(-58%); aspect-ratio:91/55; border:2px solid #fffc; border-radius:10px; box-shadow:0 0 0 2000px #0005; pointer-events:none; }
-  #cam .flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; transition:opacity .25s; }
-  #cam .flash.on { opacity:.8; transition:none; }
-  #cam .camTop { position:absolute; top:0; left:0; right:0; padding:14px; color:#fff; display:flex; justify-content:space-between; font-size:14px; text-shadow:0 1px 3px #000; }
-  #cam #camCount { font-weight:700; font-size:16px; }
-  #cam .camBar { position:absolute; left:0; right:0; bottom:0; padding:18px 20px 28px; display:flex; align-items:center; justify-content:space-between; background:linear-gradient(transparent,#000a); }
-  #cam .shutter { width:76px; height:76px; border-radius:50%; background:#fff; border:5px solid #fff8; background-clip:padding-box; }
-  #cam .shutter:active { transform:scale(.92); }
-  #cam .side { width:72px; height:52px; border-radius:10px; background:#0006; color:#fff; border:1px solid #fff8; font-size:13px; line-height:1.2; }
-  #cam .side:disabled { opacity:.35; }
-  .qi { display:flex; gap:10px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px; margin-bottom:8px; }
-  .qi img { width:76px; height:46px; object-fit:cover; border-radius:4px; background:#eee; flex:none; }
-  .qi .t { flex:1; min-width:0; } .qi .t div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .qi .st { font-size:12px; color:var(--muted); } .qi .st.err { color:var(--red); } .qi .st.ok { color:#15803d; }
-  .pend { display:block; background:#fef3c7; color:var(--warn); border-radius:8px; padding:10px; margin-bottom:8px; font-size:14px; }
-  .fab { position:fixed; right:18px; bottom:22px; z-index:6; width:62px; height:62px; border-radius:50%; background:var(--navy); color:#fff; border:none; font-size:28px; box-shadow:0 4px 12px #0004; }
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#151617;font-family:"BIZ UDPGothic","BIZ UDPゴシック","Hiragino Sans","Noto Sans JP",sans-serif;font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;border-radius:0;text-align:left;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2B6487;outline-offset:2px}
+#app,.ab{max-width:560px;margin:0 auto}
+.ab{display:flex;align-items:center;gap:18px;min-height:60px;padding:8px 22px 0}
+.ab h1{font-size:24px;margin:0}.bk{min-height:48px;white-space:nowrap}
+main{padding:8px 22px 40px}p{margin:0}
+.sr,.in{display:block;width:100%;min-height:54px;border:2px solid #151617;padding:0 14px;background:#fff;border-radius:0;-webkit-appearance:none;appearance:none}
+button.sr{color:#5D6064}textarea.in{padding:10px 14px;min-height:110px}
+.big{display:block;width:100%;min-height:68px;background:#151617;color:#fff;font-size:23px;font-weight:700;text-align:center;margin:16px 0}
+.big:disabled{background:#fff;color:#5D6064;border:2px solid #B9BBBE;cursor:default}
+.rw{display:flex;width:100%;min-height:56px;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #B9BBBE;padding:9px 0}
+.rw span{min-width:0}.rw b{display:block;font-size:20px}.rw i{display:block;font-style:normal;color:#5D6064;font-size:16px}.rw u{text-decoration:none;white-space:nowrap}
+.ln{border-top:1px solid #B9BBBE}.ln+.ln{border-top:0}
+h2{font-size:16px;margin:22px 0 0;padding-bottom:4px;border-bottom:2px solid #151617}
+.em{color:#5D6064;padding:14px 0}
+.who b{display:block;font-size:24px}.lead{font-size:22px;font-weight:700;padding:20px 0 10px}
+.crop{border:1px solid #B9BBBE;padding:10px 14px;margin-bottom:14px}.crop small{display:block;font-size:15px;color:#5D6064}
+.crop .z{display:block;width:100%;max-height:230px;overflow:auto;margin-top:6px}.crop img{display:block;width:100%}.crop .z.on{max-height:320px}.crop .z.on img{width:260%;max-width:none}
+.crop em{font-style:normal;display:block}
+.op{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:58px;border:1px solid #5D6064;padding:8px 12px;margin-bottom:10px;font-size:18px}
+.op.on{border:3px solid #151617;padding:6px 10px}.op span{min-width:0}.op b{font-size:15px;white-space:nowrap}
+.nt{margin-top:18px}.tx{display:block;min-height:48px;text-decoration:underline;text-underline-offset:4px;color:inherit}
+.ok{font-weight:700;border-bottom:2px solid #151617;padding-bottom:8px}.nc{margin-bottom:12px}
+.kn{color:#5D6064;font-size:16px}.nme{font-size:32px;line-height:1.3;font-weight:700}.co{font-size:18px}
+dl{margin:18px 0}dt{color:#5D6064;font-size:16px}dd{margin:0 0 10px;font-size:20px;white-space:pre-line}
+dd button{font-size:20px;min-height:44px;width:100%;white-space:pre-line}dd button.add{text-decoration:underline;text-underline-offset:4px;color:#5D6064}
+.nb{border-top:2px solid #151617;padding-top:12px}.nb small,.nx small{display:block;color:#5D6064;font-size:16px}.nb b,.nx b{font-size:24px;display:block}.nb .big{margin:10px 0 4px}
+.tw{display:flex;gap:12px;margin-top:14px}.tw>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:54px;border:1px solid #151617;text-align:center;color:inherit;text-decoration:none}
+.tw>:disabled{border-color:#B9BBBE;color:#5D6064;cursor:default}
+details{margin-top:22px;border-top:1px solid #B9BBBE}summary{min-height:52px;display:flex;align-items:center;cursor:pointer}summary:after{content:"＋";margin-left:auto}details[open]>summary:after{content:"−"}
+details dl{margin:4px 0}details dd{font-size:18px}details a{color:inherit}
+.imgs img{width:100%;border:1px solid #B9BBBE;margin-top:10px;display:block}
+.sg{display:flex;margin-top:14px;gap:8px}.sg button{flex:1;min-height:48px;text-align:center;border-bottom:1px solid #B9BBBE}.sg .on{font-weight:700;border-bottom:4px solid #151617}
+.nx{border-bottom:1px solid #B9BBBE;padding:14px 0 16px}.nm{min-height:44px;display:block}.dn{min-height:50px;width:100%;border:2px solid #151617;text-align:center;font-weight:700;margin-top:4px}
+label.f{display:block;color:#5D6064;font-size:16px;margin:16px 0 4px}
+.pick{position:relative;overflow:hidden}.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+pre{white-space:pre-wrap;font:16px/1.6 inherit;font-family:inherit;margin:0 0 12px;user-select:text}
+#busy,#dlg{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:#fffd;font-size:20px;font-weight:700}
+#busy.on,#dlg.on{display:flex}#dlg{background:#15161799;font-weight:400;font-size:18px;padding:22px}
+#dlg>div{background:#fff;padding:22px;max-width:420px;width:100%;white-space:pre-line}#dlg .big{font-size:20px;min-height:58px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#151617;color:#fff;display:none;justify-content:space-between;align-items:center;gap:12px;padding:6px 22px;min-height:60px}
+#bar.on{display:flex}#bar button{min-height:48px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+#cam{position:fixed;inset:0;z-index:35;background:#000;display:none;color:#fff}#cam.on{display:block}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam .guide{position:absolute;left:6%;right:6%;top:50%;transform:translateY(-58%);aspect-ratio:91/55;border:3px solid #fff;box-shadow:0 0 0 2000px #0007;pointer-events:none}
+#cam .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}#cam .flash.on{opacity:.8;transition:none}
+#cam .ct{position:absolute;top:0;left:0;right:0;padding:18px 22px;display:flex;justify-content:space-between;gap:12px}#camCount{font-weight:700;font-size:20px;white-space:nowrap}
+#cam .cb{position:absolute;left:0;right:0;bottom:0;padding:18px 20px 34px;display:flex;align-items:center;justify-content:space-between}
+#cam .sh{width:80px;height:80px;border-radius:50%;background:#fff;border:5px solid #151617;box-shadow:0 0 0 3px #fff}
+#cam .sd{width:84px;min-height:56px;background:#151617;color:#fff;border:1px solid #fff;text-align:center;line-height:1.25}#cam .sd:disabled{color:#B9BBBE;border-color:#5D6064}
+@media (prefers-reduced-motion:reduce){#cam .flash{transition:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1 id="title">名刺管理</h1>
-  <button id="backBtn" style="display:none" onclick="goList()">一覧へ</button>
-</header>
+<div id="app"></div>
 
-<main>
-  <!-- 初回設定 -->
-  <section id="v-setup" class="view">
-    <div class="note info">この機器（スマホ・パソコンのブラウザごと）で初回だけ設定が必要です。Apps Script「名刺管理」で showLink() を実行して出たリンクを、この機器のブラウザで開いてください。</div>
-    <label class="f">または、そのリンクをここに貼り付け</label>
-    <textarea id="setupLink" placeholder="https://moveo-niigata.github.io/meishi/#u=...&k=..."></textarea>
-    <button class="btn" onclick="setupFromText()">設定する</button>
-  </section>
-
-  <!-- 一覧 -->
-  <section id="v-list" class="view on">
-    <div class="search">
-      <input id="q" type="search" placeholder="名前・会社・メモで検索" oninput="renderList()">
-      <div class="count" id="count">読み込み中…</div>
-    </div>
-    <a id="pend" class="pend" style="display:none" onclick="showQueue()"></a>
-    <div id="list"></div>
-    <div style="height:80px"></div>
-  </section>
-
-  <!-- 撮った名刺の一覧（読み取り→確認待ち） -->
-  <section id="v-queue" class="view">
-    <div class="note info">写真は保存しません。文字を読み取ったら捨てます。</div>
-    <div id="queue"></div>
-    <button class="btn" onclick="startCam()">📷 続けて撮る</button>
-    <div class="shot">
-      <div class="lbl">アルバムから選ぶ（複数可）</div>
-      <input type="file" accept="image/*" multiple onchange="pickFiles(event)">
-    </div>
-    <button class="btn sub" onclick="manualEntry()">写真なしで手入力する</button>
-    <div style="height:30px"></div>
-  </section>
-
-  <!-- 確認・編集 -->
-  <section id="v-edit" class="view">
-    <div id="editNotes"></div>
-    <div id="editImg" class="imgs"></div>
-    <form id="form" onsubmit="return false"></form>
-    <button class="btn" onclick="save()">保存する</button>
-    <button class="btn sub" onclick="cancelEdit()" id="cancelBtn">やめる</button>
-    <button class="btn danger" onclick="skipItem()" id="skipBtn" style="display:none">この名刺は登録しない</button>
-    <div style="height:30px"></div>
-  </section>
-
-  <!-- 詳細 -->
-  <section id="v-det" class="view det">
-    <div id="det"></div>
-    <div class="row2">
-      <button class="btn sub" onclick="editCurrent()">編集</button>
-      <button class="btn sub" onclick="vcard()">連絡先に追加</button>
-    </div>
-    <div id="detImgs" class="imgs"></div>
-    <button class="btn danger" onclick="del()">この名刺を削除</button>
-    <div style="height:30px"></div>
-  </section>
-</main>
-
-<!-- 連続撮影（アプリ内カメラ） -->
 <div id="cam">
   <video id="video" playsinline muted autoplay></video>
-  <div class="guide"></div>
-  <div class="flash" id="flash"></div>
-  <div class="camTop"><span id="camCount">0枚</span><span id="camHint">名刺を枠に合わせてシャッター</span></div>
-  <div class="camBar">
-    <button class="side" id="backBtn2" onclick="shoot(true)" disabled>直前の<br>裏面</button>
-    <button class="shutter" onclick="shoot(false)" aria-label="撮る"></button>
-    <button class="side" onclick="stopCam(true)">完了</button>
+  <div class="guide"></div><div class="flash" id="flash"></div>
+  <div class="ct"><span id="camCount">0枚</span><span id="camHint">枠に合わせて撮ってください</span></div>
+  <div class="cb">
+    <button class="sd" id="backShot" disabled>直前の<br>裏面</button>
+    <button class="sh" id="shot" aria-label="撮る"></button>
+    <button class="sd" id="camEnd">終わる</button>
   </div>
 </div>
-
-<button class="fab" id="fab" onclick="goShot()" aria-label="名刺を追加">＋</button>
-<div id="busy"><span id="busyMsg">処理中…</span></div>
+<div id="bar" role="status"><span></span><button></button></div>
+<div id="busy" role="status"></div>
+<div id="dlg" role="alertdialog" aria-modal="true"><div><p></p><button class="big"></button><button class="tx"></button></div></div>
 
 <script>
+/* 名刺管理 v2（2026-12-08）見本「名刺管理アプリ 画面見本」どおり
+   画面は V の中に1つずつ。押したときの動きは ACT。データは Apps Script（鍵つき POST）。 */
+'use strict';
 var FIELDS = [
-  ['name','氏名'], ['company','会社・団体'], ['department','部署・事業所'], ['title','役職'],
+  ['name','名前'], ['company','会社・団体'], ['department','部署・事業所'], ['title','役職'],
   ['tel','電話','tel'], ['mobile','携帯','tel'], ['email','メール','email'],
-  ['memo','メモ（どこで会った・何の件）','area'], ['exchanged','交換日','date'],
-  ['kana','ふりがな','',1], ['fax','FAX','tel',1], ['zip','郵便番号','',1], ['address','住所','',1],
-  ['url','URL','url',1], ['tags','タグ（空白区切り）','',1]
+  ['place','会った場所'], ['exchanged','会った日','date'], ['topic','話したこと','area'], ['memo','メモ','area'],
+  ['kana','ふりがな'], ['fax','FAX','tel'], ['zip','郵便番号'], ['address','住所'], ['url','URL','url'], ['tags','タグ（空白区切り）']
 ];
-var cards = [], editing = null, current = null, fromShot = false, isNew = false;
-var queue = [], qItem = null, stream = null, active = 0, MAX_ACTIVE = 2; // 撮った名刺の待ち行列（写真は端末のメモリだけ・保存しない）
-function uuid(){ return (crypto.randomUUID ? crypto.randomUUID() : 'x'+Date.now()+Math.random().toString(16).slice(2)); }
+var cards = [], loaded = false, loadErr = '', justSaved = {};
+var queue = [], stream = null, active = 0, MAX_ACTIVE = 2; // 撮った名刺の待ち行列（写真は端末のメモリだけ・保存しない）
+var S = { v:'home', stack:[], q:'', by:'p', place:null, sel:'', msg:'', auto:0 };
 
 function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function busy(on,msg){ $('busy').classList.toggle('on',on); if(msg) $('busyMsg').textContent=msg; }
-function show(v,title){
-  ['setup','list','queue','edit','det'].forEach(function(n){ $('v-'+n).classList.toggle('on',n===v); });
-  $('title').textContent = title||'名刺管理';
-  $('backBtn').style.display = v==='list'?'none':'';
-  $('fab').style.display = v==='list'?'':'none';
-  window.scrollTo(0,0);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function uuid(){ return crypto.randomUUID ? crypto.randomUUID() : 'x'+Date.now()+Math.random().toString(16).slice(2); }
+function ymd(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function today(){ return ymd(new Date()); }
+function md(s){ // 2026-12-08 → 12/8（今年以外は年も）
+  var m = String(s||'').match(/^(\d{4})-(\d\d)-(\d\d)/); if (!m) return String(s||'');
+  return (m[1]===today().slice(0,4) ? '' : m[1]+'/') + (+m[2]) + '/' + (+m[3]);
 }
-var ACTIONS = {listCards:'list', extractCard:'extract', parseText:'parse', saveCard:'save', deleteCard:'delete', discardImages:'discard', getImage:'image'};
+function due(s){ return !s ? '日付なし' : s===today() ? 'きょう' : s<today() ? md(s)+'（過ぎています）' : md(s); }
+function card(id){ return cards.find(function(c){ return c.id===id; }); }
+function busy(msg){ $('busy').textContent = msg||''; $('busy').classList.toggle('on',!!msg); }
+
+/* ── 知らせる・たずねる（alert は使わない） ── */
+var dlgDone = null;
+function ask(msg, yes, no){
+  var d = $('dlg'), b = d.querySelectorAll('button');
+  if (dlgDone) dlgDone(false);
+  d.querySelector('p').textContent = msg; b[0].textContent = yes||'閉じる'; b[1].textContent = no||''; b[1].style.display = no?'':'none';
+  d.classList.add('on'); b[0].focus();
+  return new Promise(function(ok){ dlgDone = function(v){ dlgDone = null; d.classList.remove('on'); ok(v); }; });
+}
+$('dlg').querySelectorAll('button')[0].onclick = function(){ dlgDone && dlgDone(true); };
+$('dlg').querySelectorAll('button')[1].onclick = function(){ dlgDone && dlgDone(false); };
+function fail(e){ busy(''); return ask(String(e&&e.message||e)); }
+var barT;
+function bar(msg, label, fn){
+  var b = $('bar'); clearTimeout(barT);
+  b.firstElementChild.textContent = msg; b.lastElementChild.textContent = label||''; b.lastElementChild.style.display = label?'':'none';
+  b.lastElementChild.onclick = function(){ b.classList.remove('on'); fn && fn(); };
+  b.classList.add('on'); barT = setTimeout(function(){ b.classList.remove('on'); }, 7000);
+}
+
+/* ── 通信・鍵 ── */
 function cfg(){ return { u: localStorage.getItem('meishi_u'), k: localStorage.getItem('meishi_k') }; }
-function run(fn){ // Apps Script の API を呼ぶ（鍵つき POST。text/plain なので事前確認なしで届く）
+function run(action){
   var args = Array.prototype.slice.call(arguments,1), c = cfg();
-  return fetch(c.u, { method:'POST', body: JSON.stringify({ k:c.k, action:ACTIONS[fn], args:args }), redirect:'follow' })
+  return fetch(c.u, { method:'POST', body: JSON.stringify({ k:c.k, action:action, args:args }), redirect:'follow' })
     .then(function(r){ if(!r.ok) throw new Error('通信エラー '+r.status); return r.json(); })
     .then(function(j){ if(!j.ok) throw new Error(j.error); return j.data; })
     .catch(function(e){ if (e instanceof TypeError) throw new Error('つながりません。電波を確認してください'); throw e; });
@@ -184,349 +145,419 @@ function run(fn){ // Apps Script の API を呼ぶ（鍵つき POST。text/plain
 function applyLink(str){
   var m = String(str).match(/#(.*)$/); if(!m) return false;
   var p = new URLSearchParams(m[1]), u = p.get('u'), k = p.get('k');
-  if (!u || !k || !/^https:\/\/script\.google\.com\//.test(u) || /\/dev$/.test(u)) return false; // /dev はテスト用でスマホから届かない
+  if (!u || !k || !/^https:\/\/script\.google\.com\//.test(u) || /\/dev$/.test(u)) return false;
   localStorage.setItem('meishi_u', u); localStorage.setItem('meishi_k', k);
   return true;
 }
-function setupFromText(){
-  if (applyLink($('setupLink').value.trim())) { $('setupLink').value=''; start(); }
-  else alert('リンクの形が違います。showLink() で出たリンク全体を貼ってください');
-}
-function start(){
-  if (location.hash && applyLink(location.hash)) history.replaceState(null,'',location.pathname); // 鍵をアドレス欄・履歴に残さない
-  var c = cfg();
-  if (c.u && /\/dev$/.test(c.u)) { resetCfg(); c = cfg(); } // 11/28〜29 の古いリンク（テスト用URL）が残っていたら消す
-  if (!c.u || !c.k) { show('setup','初回設定'); $('fab').style.display='none'; return; }
-  show('list'); load();
-}
-function fail(e){ busy(false); alert('エラー：'+(e&&e.message||e)); }
-function resetCfg(){ localStorage.removeItem('meishi_u'); localStorage.removeItem('meishi_k'); }
-
-/* 一覧 */
 function load(){
-  run('listCards').then(function(list){
-    cards = list.sort(function(a,b){ return (b.exchanged+b.created).localeCompare(a.exchanged+a.created); });
-    renderList();
-  }).catch(function(e){
-    busy(false);
-    var msg = String(e&&e.message||e);
-    if (/つながりません|鍵が違います/.test(msg) &&
-        confirm('エラー：'+msg+'\n\n電波があるのに続くときは、設定が古い可能性があります。設定し直しますか？（名刺のデータは消えません）')) {
-      resetCfg(); start(); return;
-    }
-    alert('エラー：'+msg);
-  });
+  loadErr = ''; justSaved = {};
+  return run('list').then(function(list){
+    cards = list.filter(function(c){ return !justSaved[c.id]; }).concat(Object.keys(justSaved).map(function(k){ return justSaved[k]; }).filter(Boolean));
+    sortCards(); loaded = true; refresh();
+  }).catch(function(e){ loadErr = String(e&&e.message||e); refresh(); });
 }
-function renderList(){
-  var q = $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  var hit = cards.filter(function(c){
-    var hay = [c.name,c.kana,c.company,c.department,c.title,c.email,c.tel,c.mobile,c.address,c.memo,c.tags,c.ocrText].join(' ').toLowerCase();
-    var hayN = hay.replace(/[\s\-]/g,'');
-    return q.every(function(w){ return hay.indexOf(w)>=0 || hayN.indexOf(w.replace(/-/g,''))>=0; });
-  });
-  $('count').textContent = cards.length + '件中 ' + hit.length + '件';
-  var np = pendingCount();
-  $('pend').style.display = np ? '' : 'none';
-  $('pend').textContent = '撮った名刺が ' + np + ' 枚、確認待ちです（タップで開く）';
-  $('list').innerHTML = hit.slice(0,300).map(function(c){
-    return '<div class="item" onclick="openCard(\''+c.id+'\')"><div class="n">'+esc(c.name||'（氏名なし）')+
-      ' <span class="d">'+esc(c.title)+'</span></div><div class="c">'+esc(c.company)+(c.department?' '+esc(c.department):'')+
-      '</div><div class="d">'+esc(c.exchanged)+(c.memo?'　'+esc(c.memo.slice(0,30)):'')+'</div></div>';
-  }).join('') || '<div class="count">該当なし</div>';
-}
-function goList(){ if(editing) cancelEdit(); else show('list'); }
+function sortCards(){ cards.sort(function(a,b){ return ((b.exchanged||'')+(b.created||'')).localeCompare((a.exchanged||'')+(a.created||'')); }); }
+function put(c){ justSaved[c.id] = c; var i = cards.findIndex(function(x){ return x.id===c.id; }); if (i>=0) cards[i]=c; else cards.push(c); sortCards(); }
+function saveCard(c){ return run('save', c).then(function(r){ var w = r.todoError; delete r.todoError; put(r); if (w) bar(w); return r; }); }
 
-/* 撮影（連続撮影・2026-12-01）
-   ＋ → アプリ内カメラ。シャッターを続けて押すだけで何枚でも撮れる。
-   撮った名刺は裏で順に読み取り（同時に2枚まで）、撮り終えたら1枚ずつ確認して保存する。
-   写真は端末のメモリにだけ持ち、保存したら捨てる（Apps Script 側も保存しない）。 */
-function isDone(q){ return q.state==='saved' || q.state==='merged'; } // merged＝前の名刺の裏面としてまとめた
-function pendingCount(){ return queue.filter(function(q){ return !isDone(q); }).length; }
-function goShot(){ if (pendingCount()) showQueue(); else startCam(); }
-function showQueue(){ show('queue','撮った名刺'); renderQueue(); }
-function startCam(){
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alert('このブラウザではアプリ内カメラが使えません。「アルバムから選ぶ」を使ってください'); showQueue(); return; }
-  navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080} } })
-    .then(function(s){
-      stream = s; $('video').srcObject = s;
-      $('cam').classList.add('on'); updateCamBar();
-    }).catch(function(e){
-      alert('カメラを使えません（'+(e&&e.name||e)+'）。カメラの許可を確認するか、「アルバムから選ぶ」を使ってください');
-      showQueue();
-    });
+/* ── 画面 ── */
+function head(t, back){ return '<header class="ab">'+(back?'<button class="bk" data-a="back">← 戻る</button>':'')+'<h1>'+esc(t)+'</h1></header>'; }
+function todo(){ return cards.filter(function(c){ return c.next && !c.nextDone; }).sort(function(a,b){ return (a.nextDue||'9').localeCompare(b.nextDue||'9') || (b.created||'').localeCompare(a.created||''); }); }
+function talk(c){ return c.topic || String(c.memo||'').split('\n').filter(function(l){ return l && !/^Eight /.test(l); })[0] || ''; }
+function nm(c){ return c.name || c.company || '（名前なし）'; }
+function san(c){ return c.name ? c.name+'さん' : nm(c); }
+function join(){ return Array.prototype.filter.call(arguments, Boolean).map(esc).join('　'); }
+function places(){ // 新しい順
+  var g = {}; cards.forEach(function(c){ if (c.place) (g[c.place] = g[c.place]||[]).push(c); });
+  return Object.keys(g).map(function(k){ return { k:k, a:g[k], d:g[k][0].exchanged }; });
 }
-function stopCam(toQueue){
+function row(c, by){
+  var l = by==='t' ? [talk(c)||nm(c), join(talk(c)?nm(c):'', c.company), ''] : [nm(c), esc(c.name?c.company:c.title), by==='m' ? join(c.place, talk(c)) : esc(talk(c))];
+  return '<button class="rw" data-a="open" data-id="'+esc(c.id)+'"><span><b>'+esc(l[0])+'</b>'+(l[1]?'<i>'+l[1]+'</i>':'')+(l[2]?'<i>'+l[2]+'</i>':'')+'</span><u>→</u></button>';
+}
+function opts(list, cur, a){ return list.map(function(v){ var on = v===cur; return '<button class="op'+(on?' on':'')+'" data-a="'+a+'" data-v="'+esc(v)+'" aria-pressed="'+on+'"><span>'+esc(v)+'</span>'+(on?'<b>選択中</b>':'')+'</button>'; }).join(''); }
+
+var V = {
+setup: function(){
+  return head('初回設定')+'<main><p>このスマホ（パソコンはブラウザごと）で、最初に1回だけ設定が要ります。Apps Script「名刺管理」で showLink を実行して出たリンクを、このブラウザで開いてください。</p>'+
+    '<label class="f" for="setupLink">または、そのリンクをここに貼る</label><textarea class="in" id="setupLink"></textarea><button class="big" data-a="setup">設定する</button></main>';
+},
+home: function(){
+  var n = count(), t = todo()[0], ps = places(), none = cards.length - ps.reduce(function(s,p){ return s+p.a.length; },0), h = head('名刺')+'<main>';
+  h += '<button class="sr" data-a="find">場所・話・名前で探す</button><button class="big" data-a="shoot">名刺を撮る</button>';
+  if (n.place) h += '<button class="rw ln" data-a="place"><span><b>会った場所を決める　'+n.place+'枚</b></span><u>→</u></button>';
+  if (n.check) h += '<button class="rw ln" data-a="check"><span><b>確認が必要　'+n.check+'枚</b></span><u>→</u></button>';
+  if (n.error) h += '<button class="rw ln" data-a="retry"><span><b>もう一度送る　'+n.error+'枚</b><i>'+esc(n.err)+'</i></span><u>→</u></button>';
+  if (n.work) h += '<p class="rw ln" role="status"><span>読み取り中　'+n.work+'枚</span></p>';
+  if (S.auto) h += '<button class="rw ln" data-a="latest"><span><b>登録しました　'+S.auto+'枚</b></span><u>→</u></button>';
+  if (!loaded) return h+(loadErr ? '<p class="lead">名刺を開けませんでした</p><p>'+esc(loadErr)+'</p><button class="op nt" data-a="reload"><span>もう一度開く</span></button>'+
+    (/つながりません|鍵が違います/.test(loadErr)?'<button class="tx" data-a="resetup">設定し直す（名刺のデータは消えません）</button>':'') : '<p class="em" role="status">名刺を開いています…</p>')+'</main>';
+  h += '<h2>次の一手</h2>'+(t ? '<button class="rw" data-a="next"><span><b>'+esc(t.next)+'</b><i>'+esc(san(t))+'　'+due(t.nextDue)+'</i></span><u>→</u></button>' : '<p class="em">いまはありません</p>');
+  h += '<h2>会った場所</h2>'+ps.slice(0,3).map(function(p){ return '<button class="rw" data-a="inplace" data-v="'+esc(p.k)+'"><span><b>'+esc(p.k)+'</b></span><u>'+p.a.length+'人 →</u></button>'; }).join('');
+  if (none) h += '<button class="rw" data-a="inplace" data-v=""><span><b>場所がまだの名刺</b></span><u>'+none+'人 →</u></button>';
+  if (!cards.length) h += '<p class="em">名刺を撮ると、ここに並びます</p>';
+  return h+'<button class="tx nt" data-a="add">アルバムから選ぶ・手で入れる</button></main>';
+},
+add: function(){
+  return head('名刺を足す',1)+'<main><div class="op pick"><span>アルバムから選ぶ（何枚でも）</span><input type="file" id="files" accept="image/*" multiple aria-label="アルバムから選ぶ"></div>'+
+    '<button class="op" data-a="manual"><span>手で入れる</span></button><p class="em">写真は残しません。文字を読み取ったら捨てます。</p></main>';
+},
+place: function(){
+  var w = queue.filter(function(q){ return live(q) && q.place===undefined; }).length;
+  if (!w) return head('会った場所',1)+'<main><p class="lead">場所は決まっています</p><button class="big" data-a="home">ホームへ</button></main>';
+  var list = places().slice(0,4).map(function(p){ return p.k; }), last = lastPlace();
+  if (last) list = [last].concat(list.filter(function(x){ return x!==last; }));
+  return head('会った場所',1)+'<main><p class="lead">どこで会いましたか</p><p>撮った'+w+'枚に、同じ場所と日付が入ります。</p>'+
+    '<label class="f" for="pl">場所・催しの名前</label><input class="in" id="pl" value="'+esc(S.pl||'')+'" autocomplete="off"><div class="nt">'+opts(list.slice(0,4), S.pl, 'pl')+'</div>'+
+    '<button class="big" data-a="setplace"'+(S.pl?'':' disabled')+'>この場所にする</button><button class="tx" data-a="noplace">場所は入れない</button></main>';
+},
+check: function(){
+  var L = checks(), it = L.find(function(q){ return q.id===S.item; }) || L[0];
+  if (!it) return head('確認',1)+'<main><p class="lead">'+(count().work?'読み取っています…':'確認は終わりました')+'</p><button class="big" data-a="home">ホームへ</button></main>';
+  if (S.item!==it.id) { S.item = it.id; S.pick = null; S.hand = false; }
+  var c = Object.assign({}, it.card, it.ans), d = it.doubts[it.di||0], last = (it.di||0)>=it.doubts.length-1, o = d.options||[];
+  var h = head('確認　あと'+L.length+'枚',1)+'<main><p class="who"><b>'+esc(c.name||'（名前が読めません）')+'</b>'+join(c.company, c.title)+'</p>';
+  if (d.field==='_all') return h+'<p class="lead">全部の欄を見て登録してください</p><button class="big" data-a="full">欄を見る</button><button class="tx" data-a="skip">この名刺は登録しない</button></main>';
+  var q = d.q || (o.length>1 ? d.label+'は'+(o.length===2?'どちら':'どれ')+'ですか' : o.length ? d.label+'はこれで合っていますか' : d.label+'を入れてください');
+  h += '<p class="lead">'+esc(q)+'</p>';
+  var im = d.field==='_back' ? it.mergedItem && it.mergedItem.front : it.front, bk = d.field!=='_back' && (it.back || it.mergedItem && it.mergedItem.front);
+  h += '<div class="crop">'+(im ? '<small>撮った名刺（押すと大きくなります）</small><button class="z'+(S.zoom?' on':'')+'" data-a="zoom" aria-label="名刺を大きく見る"><img alt="撮った名刺" src="data:image/jpeg;base64,'+im+'">'+(bk?'<img alt="裏面" src="data:image/jpeg;base64,'+bk+'">':'')+'</button>'
+    : '<small>写真は残っていません。読み取った文字</small><em>'+esc(d.note||lineOf(it.card.ocrText, o[0])||'（なし）')+'</em>')+'</div>';
+  if (d.note) h += '<p style="margin-bottom:14px">'+esc(d.note)+'</p>';
+  h += opts(o, S.hand?null:S.pick, 'pick');
+  if (d.none) h += opts([d.label+'は入れない'], S.hand?null:S.pick, 'pick');
+  if (!d.fixed) h += (S.hand||!o.length) ? '<label class="f" for="hand">手で入れる</label><input class="in" id="hand" value="'+esc(S.hand?S.pick||'':'')+'" autocomplete="off"'+(d.field==='email'?' type="email" autocapitalize="off"':/tel|mobile/.test(d.field)?' type="tel"':'')+'>' : '<button class="tx" data-a="hand">この中にない（手で直す）</button>';
+  var rest = it.doubts.length-1-(it.di||0);
+  h += '<p class="nt">会った場所　<b>'+esc(it.place||'（なし）')+'</b><br>'+(rest?'このあと、あと'+rest+'つ確認します':'ほかの欄は読み取れています')+'</p>';
+  h += '<button class="big" data-a="answer"'+(S.pick?'':' disabled')+'>'+(d.field==='_dup'&&S.pick===DUP[1]?'登録しない':last?'登録する':'次へ')+'</button>';
+  return h+'<button class="tx" data-a="full">全部の欄を見て直す</button><button class="tx" data-a="skip">この名刺は登録しない</button></main>';
+},
+detail: function(){
+  var c = card(S.sel); if (!c) return head('',1)+'<main><p class="lead">この名刺はありません</p></main>';
+  var n = count().check, nums = phones(c), h = head('',1)+'<main>';
+  if (S.msg) h += '<p class="ok" role="status">'+esc(S.msg)+'</p>'+(n?'<button class="rw nc" data-a="check"><span><b>次の確認　あと'+n+'枚</b></span><u>→</u></button>':'');
+  h += '<p class="kn">'+esc(c.kana)+'</p><p class="nme">'+esc(nm(c))+'</p><p class="co">'+join(c.name?c.company:'', c.department, c.title)+'</p><dl>'+
+    '<dt>会った場所</dt><dd><button data-a="set" data-v="place"'+(c.place?'':' class="add"')+'>'+(c.place?esc(c.place)+(c.exchanged?'（'+md(c.exchanged)+'）':''):'入れる'+(c.exchanged?'（'+md(c.exchanged)+'に交換）':''))+'</button></dd>'+
+    '<dt>話したこと</dt><dd><button data-a="set" data-v="topic"'+(c.topic?'':' class="add"')+'>'+esc(c.topic||'入れる')+'</button></dd></dl>';
+  h += c.next && !c.nextDone ? '<div class="nb"><small>次の一手　'+due(c.nextDue)+'</small><b>'+esc(c.next)+'</b><button class="big" data-a="done" data-id="'+esc(c.id)+'">済んだ</button><button class="tx" data-a="set" data-v="next">次の一手を変える</button></div>'
+    : '<div class="nb"><p class="kn">'+(c.next?'次の一手は済みました':'次の一手はありません')+'</p><button class="tx" data-a="set" data-v="next">次の一手を決める</button></div>';
+  h += '<div class="tw">'+(nums.length===1 ? '<a href="tel:'+nums[0].replace(/[^\d+]/g,'')+'">電話する</a>' : '<button data-a="tel"'+(nums.length?'':' disabled')+'>'+(nums.length?'電話する':'電話なし')+'</button>')+
+    (c.email ? '<a href="mailto:'+esc(c.email)+'">メールする</a>' : '<button disabled>メールなし</button>')+'</div>';
+  if (S.tel) h += '<div class="nt">'+nums.map(function(x){ return '<a class="op" style="color:inherit;text-decoration:none" href="tel:'+x.replace(/[^\d+]/g,'')+'"><span>'+esc(x)+'</span><b>かける</b></a>'; }).join('')+'</div>';
+  var r = [['電話',c.tel],['携帯',c.mobile],['メール',c.email],['FAX',c.fax]].filter(function(x){ return x[1]; }).map(function(x){ return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'; }).join('');
+  if (c.address) r += '<dt>住所</dt><dd><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.address)+'">'+(c.zip?'〒'+esc(c.zip)+' ':'')+esc(c.address)+'</a></dd>';
+  if (c.url) r += '<dt>URL</dt><dd><a target="_blank" rel="noopener" href="'+(/^https?:/i.test(c.url)?'':'https://')+esc(c.url)+'">'+esc(c.url)+'</a></dd>';
+  if (c.memo) r += '<dt>メモ</dt><dd>'+esc(c.memo)+'</dd>';
+  if (c.tags) r += '<dt>タグ</dt><dd>'+esc(c.tags)+'</dd>';
+  return h+'<details id="more"><summary>連絡先・住所・メモ</summary><dl>'+(r||'<dd>ありません</dd>')+'</dl><div class="imgs" id="imgs"></div></details>'+
+    '<details><summary>直す・連絡先に追加・削除</summary><button class="op" data-a="edit"><span>全部の欄を直す</span></button><button class="op" data-a="vcard"><span>スマホの連絡先に追加</span></button><button class="op" data-a="del"><span>この名刺を削除</span></button></details></main>';
+},
+set: function(){
+  var c = card(S.sel), k = S.key, t = {place:'どこで会いましたか', topic:'何を話しましたか', next:'次に何をしますか'}[k], h = head('',1)+'<main><p class="who"><b>'+esc(nm(c))+'</b></p><p class="lead">'+t+'</p>';
+  if (k==='topic') h += '<textarea class="in" id="val" aria-label="'+t+'">'+esc(S.val)+'</textarea>';
+  else h += '<input class="in" id="val" aria-label="'+t+'" autocomplete="off" value="'+esc(S.val)+'"><div class="nt">'+opts(k==='place'?places().slice(0,4).map(function(p){ return p.k; }):['お礼を送る','電話する','見積もりを頼む','見学の日を決める'], S.val, 'val')+'</div>';
+  if (k==='next') h += '<label class="f" for="due">いつまでに</label><input class="in" type="date" id="due" value="'+esc(S.due)+'">';
+  if (k==='place') h += '<label class="f" for="due">会った日</label><input class="in" type="date" id="due" value="'+esc(S.due)+'">';
+  return h+'<button class="big" data-a="setsave">保存する</button>'+(k==='next'&&c.next&&!c.nextDone?'<button class="tx" data-a="nonext">次の一手をなくす</button>':'')+'</main>';
+},
+find: function(){
+  return head('探す',1)+'<main><input class="sr" id="q" type="search" value="'+esc(S.q)+'" placeholder="例：さつまいも" aria-label="場所・話・名前で探す" autocomplete="off">'+
+    '<div class="sg">'+[['p','場所'],['m','いつ'],['t','話']].map(function(x){ return '<button data-a="by" data-v="'+x[0]+'" class="'+(S.by===x[0]?'on':'')+'" aria-pressed="'+(S.by===x[0])+'">'+x[1]+'</button>'; }).join('')+'</div><div id="res">'+results()+'</div></main>';
+},
+next: function(){
+  var a = todo();
+  return head('次の一手',1)+'<main>'+(a.length ? a.map(function(c){ return '<div class="nx"><small>'+due(c.nextDue)+'</small><b>'+esc(c.next)+'</b><button class="nm" data-a="open" data-id="'+esc(c.id)+'">'+esc(san(c))+(c.name&&c.company?'（'+esc(c.company)+'）':'')+'→</button><button class="dn" data-a="done" data-id="'+esc(c.id)+'">済んだ</button></div>'; }).join('') : '<p class="lead">全部済みました</p>')+'</main>';
+},
+edit: function(){
+  var c = S.ed;
+  return head(S.isNew?'名刺を入れる':'直す',1)+'<main>'+(S.warn?'<p class="ok">'+esc(S.warn)+'</p>':'')+
+    (S.edItem&&S.edItem.front?'<div class="crop"><button class="z'+(S.zoom?' on':'')+'" data-a="zoomin" aria-label="名刺を大きく見る"><img alt="撮った名刺" src="data:image/jpeg;base64,'+S.edItem.front+'"></button></div>':'')+
+    (c.ocrText?'<details style="margin-top:0"><summary>読み取った文字</summary><pre>'+esc(c.ocrText)+'</pre></details>':'')+
+    FIELDS.map(function(f){ var v = esc(c[f[0]]); return '<label class="f" for="f_'+f[0]+'">'+f[1]+'</label>'+(f[2]==='area'?'<textarea class="in" id="f_'+f[0]+'">'+v+'</textarea>':'<input class="in" id="f_'+f[0]+'" type="'+(f[2]==='url'?'text':f[2]||'text')+'" value="'+v+'" autocomplete="off">'); }).join('')+
+    '<button class="big" data-a="editsave">'+(S.isNew?'登録する':'保存する')+'</button></main>';
+}};
+function results(){
+  var q = S.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  var L = cards.filter(function(c){
+    if (S.place!==null && (c.place||'')!==S.place) return false;
+    var m = String(c.exchanged||'').match(/^(\d{4})-(\d\d)/);
+    var hay = [c.name,c.kana,c.company,c.department,c.title,c.email,c.tel,c.mobile,c.address,c.memo,c.tags,c.ocrText,c.place,c.topic,c.next,c.exchanged,m?m[1]+'年'+(+m[2])+'月':''].join(' ').toLowerCase(), N = hay.replace(/[\s\-]/g,'');
+    return q.every(function(w){ return hay.indexOf(w)>=0 || N.indexOf(w.replace(/-/g,''))>=0; });
+  });
+  var h = S.place!==null ? '<button class="tx" data-a="allplace">'+esc(S.place||'場所がまだの名刺')+'だけを出しています（全部出す）</button>' : '';
+  if (!L.length) return h+'<p class="em">'+(loaded?'見つかりません。別の言葉で探してください':'名刺を開いています…')+'</p>';
+  var g = {}, keys = [];
+  L.forEach(function(c){
+    var m = String(c.exchanged||'').match(/^(\d{4})-(\d\d)/);
+    var k = S.by==='p' ? c.place||'' : S.by==='m' ? (m ? m[1]+'年'+(+m[2])+'月' : '') : talk(c)?'話':'';
+    if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(c);
+  });
+  if (g['']) keys = keys.filter(Boolean).concat('');
+  var none = {p:'場所がまだ', m:'日付がまだ', t:'話がまだ'}[S.by];
+  return h+keys.map(function(k){ var d = g[k][0].exchanged; return '<h2>'+esc(k ? (S.by==='p' ? k+'　'+md(d) : S.by==='t' ? '話したこと' : k) : none)+'　'+g[k].length+'人</h2>'+g[k].map(function(c){ return row(c,S.by); }).join(''); }).join('');
+}
+function phones(c){ return [c.mobile,c.tel].join('/').split('/').map(function(x){ return x.trim(); }).filter(Boolean); }
+function lineOf(t, v){ return v && String(t||'').split('\n').filter(function(l){ return l.indexOf(v)>=0; })[0]; }
+
+/* ── 画面の移動（スマホの「戻る」でも1つ前へ） ── */
+function draw(){ $('app').innerHTML = V[S.v](); if (S.v==='detail') loadImgs(); }
+function refresh(){ // 裏で進んだとき。入力中の画面は描き直さない
+  if (S.v==='home' || S.v==='next' || (S.v==='check' && (!S.item || !checks().some(function(q){ return q.id===S.item; })))) draw();
+  else if (S.v==='find') $('res').innerHTML = results();
+  if (stream) camBar();
+}
+function go(v){ if (S.v!==v) { S.stack.push({v:S.v, y:scrollY, sel:S.sel}); history.pushState({n:S.stack.length},''); } S.v = v; S.zoom = false; S.tel = false; draw(); scrollTo(0,0); }
+function swap(v){ S.v = v; S.zoom = false; S.tel = false; draw(); scrollTo(0,0); }       // 戻り先を変えずに差し替える
+function home(){ var n = S.stack.length; S.stack = []; S.v = 'home'; S.msg = ''; draw(); scrollTo(0,0); if (n) { skipPop++; history.go(-n); } }
+var skipPop = 0;
+window.addEventListener('popstate', function(){
+  if (skipPop) { skipPop--; return; }
+  if (dlgDone) dlgDone(false);
+  if (stream) { history.pushState({},''); stopCam(); return; }
+  var p = S.stack.pop(); if (!p) return;
+  S.v = p.v; S.sel = p.sel; S.msg = ''; S.item = ''; S.tel = false; S.zoom = false; draw(); scrollTo(0,p.y);
+});
+
+/* ── 撮る ── */
+function live(q){ return q.state!=='saved' && q.state!=='merged'; }
+function settled(q){ // 裏面かどうかの照合まで終わったか（次の1枚が裏面かもしれない間は待つ）
+  if (q.state!=='ready' || !q.checked || q.merging) return false;
+  if (q.back || q.backCard) return true;
+  for (var i = queue.indexOf(q)+1; i < queue.length; i++) { if (queue[i].state==='merged') continue; return queue[i].state==='saved' || (queue[i].state==='ready' && !!queue[i].checked); }
+  return !stream;
+}
+function checks(){ return queue.filter(function(q){ return settled(q) && !q.saving && q.place!==undefined && !q.err && q.doubts.length; }); }
+function count(){
+  var n = { place:0, check:checks().length, error:0, work:0, err:'' };
+  queue.forEach(function(q){ if (!live(q)) return; if (q.err) { n.error++; n.err = q.err; } else if (q.place===undefined) n.place++; else if (!settled(q) || !q.doubts.length || q.saving) n.work++; });
+  return n;
+}
+function lastPlace(){ try { var p = JSON.parse(localStorage.getItem('meishi_place')||'{}'); return p.d===today() ? p.p : ''; } catch(e){ return ''; } }
+function startCam(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { go('add'); return ask('このブラウザではカメラを開けません。アルバムから選んでください'); }
+  navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080} } })
+    .then(function(s){ stream = s; S.shots = 0; $('video').srcObject = s; $('camHint').textContent = '枠に合わせて撮ってください'; $('cam').classList.add('on'); camBar(); if (!S.stack.length) { S.stack.push({v:'home',y:0}); history.pushState({},''); } })
+    .catch(function(e){ go('add'); ask('カメラを開けません（'+(e&&e.name||e)+'）。カメラの許可を確かめるか、アルバムから選んでください'); });
+}
+function stopCam(){
   if (stream) stream.getTracks().forEach(function(t){ t.stop(); });
   stream = null; $('video').srcObject = null; $('cam').classList.remove('on');
-  pump(); // 撮影中は最後の1枚を裏面待ちで止めているので、ここで流す
-  if (toQueue) { if (queue.length) showQueue(); else show('list'); }
+  pump(); afterShots();
 }
-document.addEventListener('visibilitychange', function(){ // 別アプリへ移ったらカメラを止める
-  if (document.hidden && stream) stopCam(true);
-});
-function updateCamBar(){
-  var n = pendingCount(), last = queue[queue.length-1];
-  $('camCount').textContent = n + '枚';
-  $('backBtn2').disabled = !(last && !last.back && last.state==='wait');
-}
+function afterShots(){ if (queue.some(function(q){ return live(q) && q.place===undefined; })) { S.pl = lastPlace(); if (S.v==='home') swap('place'); else go('place'); } else home(); }
+document.addEventListener('visibilitychange', function(){ if (document.hidden && stream) stopCam(); });
+function camBar(){ var l = queue[queue.length-1]; $('camCount').textContent = S.shots+'枚'; $('backShot').disabled = !(S.shots && l && !l.back && l.state==='wait'); }
 function shoot(asBack){
   var v = $('video'); if (!v.videoWidth) return;
-  var cv = document.createElement('canvas'), s = Math.min(1, 1600/Math.max(v.videoWidth, v.videoHeight));
-  cv.width = Math.round(v.videoWidth*s); cv.height = Math.round(v.videoHeight*s);
-  cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
-  var b64 = toJpeg(cv).split(',')[1];
+  var b64 = toJpeg(shrink(v, v.videoWidth, v.videoHeight)).split(',')[1], l = queue[queue.length-1];
   $('flash').classList.add('on'); setTimeout(function(){ $('flash').classList.remove('on'); }, 60);
   if (navigator.vibrate) navigator.vibrate(30);
-  var last = queue[queue.length-1];
-  if (asBack && last && !last.back && last.state==='wait') { last.back = b64; $('camHint').textContent = '裏面を足しました'; }
-  else { addItem(b64); $('camHint').textContent = '次の名刺をどうぞ'; }
-  updateCamBar(); pump();
+  if (asBack && l && !l.back && l.state==='wait') { l.back = b64; $('camHint').textContent = '裏面を足しました'; }
+  else { addItem(b64); S.shots++; $('camHint').textContent = '続けて撮れます'; }
+  camBar(); pump();
 }
-function toJpeg(cv){
-  var q = 0.85, d = cv.toDataURL('image/jpeg', q);
-  while (d.length > 1500000 && q > 0.4) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); } // 約1.1MBまで
-  return d;
-}
-function addItem(front){ queue.push({ id:uuid(), front:front, back:null, state:'wait' }); }
-function pickFiles(ev){
-  var fs = Array.prototype.slice.call(ev.target.files||[]); ev.target.value = '';
-  if (!fs.length) return;
-  busy(true,'写真を読み込み中…');
-  fs.reduce(function(p,f){ return p.then(function(){ return resize(f,1600).then(function(d){ addItem(d.split(',')[1]); }); }); }, Promise.resolve())
-    .then(function(){ busy(false); pump(); showQueue(); }).catch(fail);
-}
-function resize(file, max){
-  return new Promise(function(ok,ng){
-    var url = URL.createObjectURL(file), img = new Image();
-    img.onload = function(){
-      var s = Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
-      var cv = document.createElement('canvas');
-      cv.width = Math.round(img.naturalWidth*s); cv.height = Math.round(img.naturalHeight*s);
-      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-      URL.revokeObjectURL(url);
-      ok(toJpeg(cv));
-    };
-    img.onerror = function(){ ng(new Error('画像を読み込めません')); };
-    img.src = url;
-  });
+function shrink(src, w, h){ var s = Math.min(1, 1600/Math.max(w,h)), cv = document.createElement('canvas'); cv.width = Math.round(w*s); cv.height = Math.round(h*s); cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height); return cv; }
+function toJpeg(cv){ var q = 0.85, d = cv.toDataURL('image/jpeg', q); while (d.length > 1500000 && q > 0.4) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); } return d; }
+function addItem(front){ queue.push({ id:uuid(), front:front, back:null, state:'wait', doubts:[], ans:{}, di:0, day:today() }); }
+function pickFiles(fs){
+  busy('写真を開いています…');
+  fs.reduce(function(p,f){ return p.then(function(){ return new Promise(function(ok,ng){
+    var u = URL.createObjectURL(f), im = new Image();
+    im.onload = function(){ addItem(toJpeg(shrink(im, im.naturalWidth, im.naturalHeight)).split(',')[1]); URL.revokeObjectURL(u); ok(); };
+    im.onerror = function(){ URL.revokeObjectURL(u); ng(new Error('開けない写真がありました')); }; im.src = u;
+  }); }); }, Promise.resolve()).catch(fail).then(function(){ busy(''); pump(); if (queue.some(live)) afterShots(); });
 }
 /* 読み取りを順に流す。撮影中は最後の1枚を「裏面が来るかも」で待たせる */
 function pump(){
   while (active < MAX_ACTIVE) {
-    var it = queue.find(function(q, i){ return q.state==='wait' && !(stream && i===queue.length-1); });
+    var it = queue.find(function(q,i){ return q.state==='wait' && !q.err && !(stream && i===queue.length-1); });
     if (!it) break;
     it.state = 'reading'; active++;
     (function(it){
-      run('extractCard', it.front, it.back).then(function(r){
-        it.card = r.card; it.warning = r.warning; it.dups = r.duplicates; it.state = 'ready'; it.checked = !!it.back; // 裏面つきで撮った分は照合不要
-      }).catch(function(e){
-        it.state = 'error'; it.err = String(e&&e.message||e);
-      }).then(function(){ active--; pairBacks(); saveQueue(); refreshQueueViews(); pump(); });
+      run('extract', it.front, it.back).then(function(r){ it.state = 'ready'; it.checked = !!it.back; take(it, r); })
+        .catch(function(e){ it.state = 'wait'; it.err = String(e&&e.message||e); }).then(function(){ active--; step(); pump(); });
     })(it);
   }
-  refreshQueueViews();
+  refresh();
 }
+var DUP = ['別の名刺として登録する','登録しない'], BACK = ['この名刺の裏面','別の人の名刺'];
+function take(it, r){ // 読み取り結果と、確かめる欄
+  it.card = r.card; it.di = 0; it.ans = {};
+  var d = Array.isArray(r.doubts) ? r.doubts.slice() : [{field:'_all'}];
+  if (r.warning) { d = [{field:'_all'}]; it.warn = r.warning; }
+  (r.duplicates||[]).slice(0,1).forEach(function(x){ d.unshift({ field:'_dup', label:'名刺', fixed:1, q:'同じ人が登録済みかもしれません', note:'登録済み：'+[x.name,x.company,md(x.exchanged)].filter(Boolean).join('　'), options:DUP }); });
+  it.doubts = d;
+}
+function step(){ pairBacks(); autoSave(); saveQueue(); refresh(); }
+/* 怪しい欄が無い名刺は、そのまま登録する */
+function autoSave(){
+  queue.forEach(function(q){
+    if (!settled(q) || q.saving || q.err || q.place===undefined || q.doubts.length) return;
+    register(q).then(function(){ S.auto++; }).catch(function(){}).then(step);
+  });
+}
+function register(q){
+  q.saving = true;
+  var c = Object.assign({}, q.card, q.ans, { id:q.id, place:q.place, exchanged:q.day||today() }); // IDは端末で先に振る→再送しても同じ行
+  if (!c.next) { c.next = 'お礼を送る'; c.nextDue = c.exchanged; }
+  return saveCard(c).then(function(r){ done(q); return r; }, function(e){ q.saving = false; q.err = String(e&&e.message||e); throw e; });
+}
+function done(q){ q.state = 'saved'; q.saving = false; q.front = q.back = null; if (q.mergedItem) q.mergedItem.front = null; if (!queue.some(live)) queue = []; saveQueue(); }
 
-/* 裏面の自動判定（2026-12-01）
-   シャッターで撮った裏面も、読み取った後に1つ前の名刺と比べて裏面と分かれば、その名刺にまとめる。
-   まちがえたときは確認画面の「裏面ではない」で分け直せる。 */
+/* 裏面の自動判定：1つ前の名刺と比べる。別の人かもしれないときは、必ずたずねる */
 function digitsOf(c){ return [c.tel,c.mobile,c.fax].join('/').split('/').map(function(x){ return x.replace(/\D/g,''); }).filter(function(x){ return x.length>=9; }); }
 function hostOf(u){ return String(u||'').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0]; }
-function isBackOf(b, f){
-  var fd = digitsOf(f), bd = digitsOf(b);
-  if (bd.some(function(x){ return fd.indexOf(x)>=0; })) return true;                       // 電話・FAXが同じ
-  if (b.email && f.email && b.email.toLowerCase()===f.email.toLowerCase()) return true;      // メールが同じ
-  if (b.url && f.url && hostOf(b.url) && hostOf(b.url)===hostOf(f.url)) return true;         // URLが同じ
-  if (!b.name && !b.company && !bd.length && !b.email) return true;                           // 連絡先も名前も無い面（事業紹介など）
+function backKind(b, f){ // ''＝裏面ではない　'sure'＝裏面　'ask'＝たずねる
+  var fd = digitsOf(f), bd = digitsOf(b), same = function(x,y){ return x.replace(/\s/g,'')===y.replace(/\s/g,''); };
+  if (!b.name && !b.company && !bd.length && !b.email) return String(b.ocrText||'').trim() ? 'sure' : 'ask';
   var t = String(b.ocrText||'').replace(/\s/g,''), jp = (t.match(/[ぁ-んァ-ヶ一-龯]/g)||[]).length;
-  if (!b.name && f.name && t.length && jp/t.length < 0.1) return true;                        // ほぼ英字だけの面
-  return false;
+  var mail = b.email && f.email && b.email.toLowerCase()===f.email.toLowerCase();
+  if (mail) return 'sure';
+  var tie = bd.some(function(x){ return fd.indexOf(x)>=0; }) || (b.url && f.url && hostOf(b.url)===hostOf(f.url));
+  if (b.email && f.email) return '';                                  // メールが違う＝別の人
+  if (b.name && f.name && same(b.name,f.name)) return tie ? 'sure' : 'ask';
+  if (tie) return 'ask';                                              // 同じ会社の別の人のことがある
+  return !b.name && f.name && t.length && jp/t.length < 0.1 ? 'ask' : '';
 }
 function pairBacks(){
   for (var i = 0; i < queue.length; i++) {
-    var cur = queue[i];
-    if (cur.merging) return;                                 // まとめ中は後ろを待つ（順番が崩れないように）
+    var cur = queue[i], prev = null;
+    if (cur.merging) return;
     if (cur.state!=='ready' || cur.checked) { if (cur.state==='wait'||cur.state==='reading') return; continue; }
-    var prev = null;
     for (var j = i-1; j >= 0; j--) if (queue[j].state!=='merged') { prev = queue[j]; break; }
-    if (!prev || cur.noMerge || prev.state==='saved' || prev.state==='error' || prev.back || prev.backCard || prev===qItem) { cur.checked = true; continue; }
-    if (prev.state!=='ready' || !prev.checked) return;       // 前の名刺の読み取り待ち
     cur.checked = true;
-    if (!isBackOf(cur.card||{}, prev.card||{})) continue;
-    mergeBack(prev, cur); return;
+    if (!prev || prev.state!=='ready' || prev.saving || prev.back || prev.backCard) continue;
+    var k = backKind(cur.card, prev.card); if (!k) continue;
+    merge(prev, cur, k); return;
   }
 }
-function mergeBack(f, b){
-  f.merging = true;
-  run('parseText', (f.card.ocrText||'') + '\n' + (b.card.ocrText||'')).then(function(r){
-    f.frontCard = f.card; f.frontDups = f.dups; f.frontWarning = f.warning;
-    f.backCard = b.card; f.mergedItem = b;
-    f.card = r.card; f.dups = r.duplicates; f.warning = '';
-    b.state = 'merged';
-  }).catch(function(){ /* まとめられなければ別の名刺のまま */ })
-    .then(function(){ f.merging = false; pairBacks(); saveQueue(); refreshQueueViews(); });
+function merge(f, b, kind){
+  f.merging = b.merging = true; // まとめ終わるまで、どちらも確認・登録に出さない
+  run('parse', (f.card.ocrText||'')+'\n'+(b.card.ocrText||'')).then(function(r){
+    f.keep = { card:f.card, doubts:f.doubts }; f.backCard = { card:b.card, doubts:b.doubts }; f.mergedItem = b; b.state = 'merged';
+    if (b.place!==undefined && f.place===undefined) f.place = b.place;
+    var warn = f.warn; take(f, r); if (warn) f.doubts = [{field:'_all'}];
+    if (kind==='ask') f.doubts.unshift({ field:'_back', label:'この1枚', fixed:1, q:'次に撮ったこの1枚はどちらですか', note:[b.card.name,b.card.company].filter(Boolean).join('　'), options:BACK });
+  }).catch(function(){}).then(function(){ f.merging = b.merging = false; step(); });
 }
-function splitBack(){
-  var f = qItem; if (!f || !f.backCard) return;
-  var b = f.mergedItem;
-  if (!b) { b = { id:uuid(), front:null, back:null }; queue.splice(queue.indexOf(f)+1, 0, b); }
-  b.state = 'ready'; b.checked = true; b.noMerge = true; b.card = f.backCard; b.warning = ''; b.dups = [];
-  f.card = f.frontCard; f.dups = f.frontDups || []; f.warning = f.frontWarning || '';
-  f.frontCard = f.backCard = f.mergedItem = null;
-  saveQueue(); openItem(f.id);
+function split(f){
+  var b = f.mergedItem && f.mergedItem.id ? f.mergedItem : { id:uuid(), front:null, back:null };
+  if (queue.indexOf(b)<0) queue.splice(queue.indexOf(f)+1, 0, b);
+  Object.assign(b, { state:'ready', checked:true, card:f.backCard.card, doubts:f.backCard.doubts, ans:{}, di:0, place:f.place, day:f.day });
+  f.card = f.keep.card; f.doubts = f.keep.doubts; f.ans = {}; f.di = 0; f.keep = f.backCard = f.mergedItem = null; f.checked = true;
 }
-function refreshQueueViews(){
-  if ($('v-queue').classList.contains('on')) renderQueue();
-  if ($('v-list').classList.contains('on')) renderList();
-  if (stream) updateCamBar();
-}
-function renderQueue(){
-  var rest = queue.filter(function(q){ return !isDone(q); });
-  var ST = { wait:'読み取り待ち', reading:'読み取り中…', ready:'確認して保存 ›', error:'読み取り失敗（タップで再試行）', saved:'保存済み' };
-  $('queue').innerHTML = rest.length ? rest.map(function(q){
-    var c = q.card||{}, nm = c.name || c.company || '', busyQ = q.state==='ready' && (!q.checked || q.merging);
-    return '<div class="qi" onclick="openItem(\''+q.id+'\')">'+
-      (q.front ? '<img src="data:image/jpeg;base64,'+q.front+'">' : '<img alt="">')+
-      '<div class="t"><div>'+esc(nm||'（未読み取り）')+'</div>'+
-      '<div class="st'+(q.state==='error'?' err':q.state==='ready'&&!busyQ?' ok':'')+'">'+(busyQ?'裏面か確認中…':ST[q.state])+(q.back||q.backCard?'・裏面あり':'')+'</div></div></div>';
-  }).join('') : '<div class="count">確認待ちの名刺はありません</div>';
-  $('title').textContent = '撮った名刺（' + rest.length + '枚）';
-}
-function openItem(id){
-  var it = queue.find(function(q){ return q.id===id; }); if(!it) return;
-  if (it.state==='error') { it.state='wait'; pump(); return; }
-  if (it.state!=='ready' || !it.checked || it.merging) return;
-  qItem = it; fromShot = true;
-  openEdit(it.card, it.warning, it.dups);
-}
-function nextItem(){
-  var nx = queue.find(function(q){ return q.state==='ready' && q.checked && !q.merging; });
-  if (nx) openItem(nx.id);
-  else if (pendingCount()) showQueue();
-  else { queue = []; saveQueue(); show('list'); renderList(); }
-}
-function skipItem(){
-  if (!qItem || !confirm('この名刺は登録しません。よろしいですか？')) return;
-  qItem.state = 'saved'; qItem.front = qItem.back = null; qItem = null; editing = null; isNew = false;
-  saveQueue(); nextItem();
-}
-/* 読み取り済みの結果（文字だけ・写真なし）は端末に残し、画面を閉じても消えないようにする */
+/* 読み取った文字は端末に残す（写真は残さない）。閉じても確認の続きができる */
 function saveQueue(){
-  var keep = queue.filter(function(q){ return q.state==='ready'; }).map(function(q){
-    return {id:q.id, card:q.card, warning:q.warning, dups:q.dups, state:'ready', noMerge:q.noMerge,
-      frontCard:q.frontCard||null, frontDups:q.frontDups||null, frontWarning:q.frontWarning||'', backCard:q.backCard||null};
-  });
-  if (keep.length) localStorage.setItem('meishi_queue', JSON.stringify(keep)); else localStorage.removeItem('meishi_queue');
+  var k = queue.filter(function(q){ return q.state==='ready'; }).map(function(q){ return { id:q.id, state:'ready', v2:1, card:q.card, doubts:q.doubts, ans:q.ans, di:q.di, place:q.place, day:q.day, warn:q.warn, keep:q.keep||null, backCard:q.backCard||null }; });
+  if (k.length) localStorage.setItem('meishi_queue', JSON.stringify(k)); else localStorage.removeItem('meishi_queue');
 }
 function loadQueue(){
   try { queue = JSON.parse(localStorage.getItem('meishi_queue')||'[]'); } catch(e){ queue = []; }
-  queue.forEach(function(q){ q.checked = true; }); // 開き直した分は照合済みとして扱う（裏面の分け直しは splitBack が行を足す）
+  queue.forEach(function(q){ q.checked = true; if (!q.v2) { q.doubts = [{field:'_all'}]; q.ans = {}; q.di = 0; q.day = q.card.exchanged; q.backCard = null; q.warn = '前の画面で読み取った名刺です。全部の欄を見て登録してください'; } }); // 前の版の確認待ち
 }
-window.addEventListener('beforeunload', function(e){
-  if (queue.some(function(q){ return q.state==='wait'||q.state==='reading'||q.state==='error'; })) { e.preventDefault(); e.returnValue=''; }
+window.addEventListener('beforeunload', function(e){ if (queue.some(function(q){ return q.state==='wait'||q.state==='reading'||q.saving; })) { e.preventDefault(); e.returnValue=''; } });
+
+/* ── 登録のあと ── */
+function shown(r){ S.sel = r.id; S.msg = '登録しました'; S.item = ''; S.pick = null; swap('detail'); }
+function openCheck(){
+  S.item = ''; S.pick = null; S.hand = false;
+  var it = checks()[0];
+  if (it && it.doubts[it.di||0].field==='_all') return openFull(it);
+  if (S.v==='detail') swap('check'); else go('check');
+}
+function openFull(it){ S.edItem = it; S.isNew = true; S.warn = it.warn||''; S.ed = Object.assign({}, it.card, it.ans, { id:it.id, place:it.place, exchanged:it.day||today() }); if (S.v==='detail'||S.v==='check') swap('edit'); else go('edit'); }
+function markDone(id, on){
+  var c = card(id), was = c.nextDone; c.nextDone = on ? today() : ''; draw();
+  run('done', id, on).then(function(r){ put(r); if (on) bar('「'+r.next+'」を済みにしました', '元に戻す', function(){ markDone(id,false); }); })
+    .catch(function(e){ c.nextDone = was; draw(); fail(e); });
+}
+function loadImgs(){ // 11/30 までに保存した写真だけ
+  var c = card(S.sel), ids = c ? [c.frontId,c.backId].filter(Boolean) : [], m = $('more'); if (!ids.length || !m) return;
+  m.addEventListener('toggle', function f(){ m.removeEventListener('toggle', f); $('imgs').innerHTML = '<p class="em">写真を開いています…</p>';
+    Promise.all(ids.map(function(i){ return run('image', i); })).then(function(u){ if (card(S.sel)===c && $('imgs')) $('imgs').innerHTML = u.map(function(x){ return '<img alt="名刺の写真" src="'+esc(x)+'">'; }).join(''); })
+      .catch(function(){ if ($('imgs')) $('imgs').innerHTML = '<p class="em">写真を開けませんでした</p>'; }); });
+}
+
+/* ── 押したとき ── */
+var ACT = {
+  back: function(){ history.back(); }, home: home,
+  setup: function(){ if (applyLink($('setupLink').value.trim())) start(); else ask('リンクの形が違います。showLink で出たリンクを全部貼ってください'); },
+  reload: function(){ loadErr = ''; draw(); load(); },
+  resetup: function(){ ask('このスマホの設定だけを消して、初回設定に戻ります。名刺のデータは消えません。','設定し直す','やめる').then(function(y){ if (y) { localStorage.removeItem('meishi_u'); localStorage.removeItem('meishi_k'); start(); } }); },
+  shoot: function(){ S.auto = 0; startCam(); }, add: function(){ S.auto = 0; go('add'); },
+  find: function(){ S.q = ''; S.by = 'p'; S.place = null; go('find'); $('q').focus(); },
+  inplace: function(d){ S.q = ''; S.by = 'p'; S.place = d.v; go('find'); }, allplace: function(){ S.place = null; draw(); },
+  latest: function(){ S.q = ''; S.by = 'm'; S.place = null; S.auto = 0; go('find'); },
+  by: function(d){ S.by = d.v; draw(); },
+  next: function(){ go('next'); }, open: function(d){ S.sel = d.id; S.msg = ''; go('detail'); },
+  place: function(){ S.pl = lastPlace(); go('place'); },
+  pl: function(d){ S.pl = d.v; draw(); },
+  setplace: function(){ var p = S.pl.trim(); if (!p) return; localStorage.setItem('meishi_place', JSON.stringify({d:today(),p:p})); fixPlace(p); }, noplace: function(){ fixPlace(''); },
+  check: openCheck,
+  retry: function(){
+    var again = function(){ queue.forEach(function(q){ q.err = ''; }); pump(); step(); };
+    ask('送れなかった名刺があります。\n'+count().err,'もう一度送る','この分はやめる').then(function(y){ if (y) return again();
+      ask('送れなかった名刺を登録しないで消します。','消す','残しておく').then(function(z){ if (z) { queue.filter(function(q){ return q.err; }).forEach(done); pump(); step(); } }); });
+  },
+  pick: function(d){ S.pick = d.v; S.hand = false; var y = scrollY; draw(); scrollTo(0,y); },
+  hand: function(){ S.hand = true; var it = queue.find(function(q){ return q.id===S.item; }), o = it.doubts[it.di||0].options; S.pick = S.pick && o.indexOf(S.pick)>=0 ? S.pick : o[0]||''; draw(); $('hand').focus(); },
+  zoom: function(){ S.zoom = !S.zoom; var y = scrollY; draw(); scrollTo(0,y); },
+  zoomin: function(d,b){ b.classList.toggle('on'); },
+  answer: function(){
+    var it = queue.find(function(q){ return q.id===S.item; }), d = it.doubts[it.di||0], p = String(S.pick||'').trim(); if (!p) return;
+    if (d.field==='_dup') { if (p===DUP[1]) { done(it); step(); S.item = ''; return checks().length ? openCheck() : home(); } }
+    else if (d.field==='_back') { if (p===BACK[1]) { split(it); S.item = ''; step(); return checks().length ? openCheck() : home(); } }
+    else it.ans[d.field] = d.none && p===d.label+'は入れない' ? '' : p;
+    if (it.di < it.doubts.length-1) { it.di++; S.pick = null; S.hand = false; saveQueue(); if (it.doubts[it.di].field==='_all') return openFull(it); draw(); scrollTo(0,0); return; }
+    var c = Object.assign({}, it.card, it.ans);
+    if (!c.name && !c.company) return ask('名前か会社のどちらかは入れてください');
+    busy('登録しています…'); register(it).then(function(r){ busy(''); shown(r); step(); }).catch(function(e){ it.err = ''; fail(new Error((e&&e.message||e)+'\n選んだ内容は残っています。もう一度「登録する」を押してください')); });
+  },
+  full: function(){ openFull(queue.find(function(q){ return q.id===S.item; })); },
+  skip: function(){ ask('この名刺は登録しません。','登録しない','戻る').then(function(y){ if (!y) return; done(queue.find(function(q){ return q.id===S.item; })); step(); S.item = ''; if (checks().length) openCheck(); else home(); }); },
+  done: function(d){ markDone(d.id, true); }, tel: function(){ S.tel = !S.tel; draw(); },
+  set: function(d){ var c = card(S.sel); S.key = d.v; S.val = d.v==='next' && c.nextDone ? '' : c[d.v]||''; S.due = d.v==='next' ? (c.next&&!c.nextDone ? c.nextDue||'' : today()) : c.exchanged||''; go('set'); if (!S.val) $('val').focus(); },
+  val: function(d){ S.val = d.v; draw(); },
+  setsave: function(){
+    var c = Object.assign({}, card(S.sel)), v = S.val.trim(); c[S.key] = v;
+    if (S.key==='next') { if (!v) return ask('次にすることを入れてください'); c.nextDue = S.due; c.nextDone = ''; }
+    if (S.key==='place') c.exchanged = S.due;
+    store(c);
+  },
+  nonext: function(){ var c = Object.assign({}, card(S.sel)); c.next = ''; store(c); },
+  manual: function(){ S.edItem = null; S.isNew = true; S.warn = ''; S.ed = { id:uuid(), exchanged:today(), place:lastPlace() }; go('edit'); },
+  edit: function(){ S.edItem = null; S.isNew = false; S.warn = ''; S.ed = Object.assign({}, card(S.sel)); go('edit'); },
+  editsave: function(){
+    var c = S.ed, it = S.edItem, isNew = S.isNew; FIELDS.forEach(function(f){ c[f[0]] = $('f_'+f[0]).value.trim(); });
+    if (!c.name && !c.company) return ask('名前か会社のどちらかは入れてください');
+    if (isNew && !c.next && c.exchanged===today()) { c.next = 'お礼を送る'; c.nextDue = today(); }
+    busy('保存しています…');
+    saveCard(c).then(function(r){ busy(''); if (it) { done(it); step(); } if (isNew) shown(r); else history.back(); })
+      .catch(function(e){ fail(new Error((e&&e.message||e)+'\n入れた内容は残っています。もう一度押してください（二重には登録されません）')); });
+  },
+  del: function(){ var c = card(S.sel); ask(san(c)+'の名刺を削除します。次の一手のToDoも消えます。','削除する','やめる').then(function(y){ if (!y) return; busy('削除しています…');
+    run('delete', c.id).then(function(){ busy(''); justSaved[c.id] = null; cards = cards.filter(function(x){ return x.id!==c.id; }); history.back(); }).catch(fail); }); },
+  vcard: vcard
+};
+function fixPlace(p){ queue.forEach(function(q){ if (live(q) && q.place===undefined) q.place = p; }); step(); if (checks().length && S.v==='place') { var it = checks()[0]; if (it.doubts[0].field==='_all') { S.v = 'check'; openFull(it); } else { S.item = ''; swap('check'); } } else home(); }
+function store(c){ busy('保存しています…'); saveCard(c).then(function(){ busy(''); history.back(); }).catch(fail); }
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a](b.dataset, b); });
+document.addEventListener('input', function(e){
+  var t = e.target, b;
+  if (t.id==='q') { S.q = t.value; $('res').innerHTML = results(); }
+  else if (t.id==='pl') { S.pl = t.value; document.querySelector('[data-a=setplace]').disabled = !t.value.trim(); }
+  else if (t.id==='hand') { S.hand = true; S.pick = t.value; b = document.querySelector('[data-a=answer]'); b.disabled = !t.value.trim(); }
+  else if (t.id==='val') S.val = t.value;
+  else if (t.id==='due') S.due = t.value;
 });
-function manualEntry(){
-  fromShot = false; qItem = null;
-  var d = new Date(); var t = d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
-  openEdit({exchanged:t}, '', []);
-}
+document.addEventListener('change', function(e){ if (e.target.id==='files') { var f = Array.prototype.slice.call(e.target.files||[]); if (f.length) pickFiles(f); } });
+$('shot').onclick = function(){ shoot(false); }; $('backShot').onclick = function(){ shoot(true); }; $('camEnd').onclick = stopCam;
 
-/* 確認・編集 */
-function openEdit(card, warning, dups){
-  editing = Object.assign({}, card);
-  isNew = !card.id;
-  if (isNew) editing.id = uuid(); // 端末側で先にIDを振る→再送しても同じ行になる
-  var notes = '';
-  if (warning) notes += '<div class="note warn">'+esc(warning)+'</div>';
-  if (dups && dups.length) notes += '<div class="note warn">同じ人が登録済みかもしれません：<br>'+
-    dups.map(function(d){ return esc(d.name)+'（'+esc(d.company)+'・'+esc(d.exchanged)+'）'; }).join('<br>')+'</div>';
-  if (qItem && qItem.backCard) notes += '<div class="note info">次に撮った1枚を、この名刺の裏面と判断してまとめました。'+
-    '<button class="btn sub" style="margin-top:8px;padding:9px" onclick="splitBack()">裏面ではない（別の名刺に分ける）</button></div>';
-  if (fromShot && isNew) notes += '<div class="note info">読み取り結果です。間違いを直して保存してください。</div>';
-  $('editNotes').innerHTML = notes;
-  var backImg = qItem && (qItem.back || (qItem.backCard && qItem.mergedItem && qItem.mergedItem.front));
-  $('editImg').innerHTML = (fromShot && qItem && qItem.front) ? '<img src="data:image/jpeg;base64,'+qItem.front+'">'+
-    (backImg ? '<img src="data:image/jpeg;base64,'+backImg+'">' : '') : '';
-  $('skipBtn').style.display = qItem ? '' : 'none';
-  $('cancelBtn').textContent = qItem ? 'あとで確認する' : 'やめる';
-  if (editing.ocrText) $('editImg').innerHTML += '<details><summary>読み取った全文（コピーして欄に貼れます）</summary><pre style="white-space:pre-wrap;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;user-select:text">'+esc(editing.ocrText)+'</pre></details>';
-  function fld(f){
-    var v = esc(editing[f[0]]), t = f[2];
-    var input = t==='area' ? '<textarea id="f_'+f[0]+'">'+v+'</textarea>'
-      : '<input id="f_'+f[0]+'" type="'+(t==='date'?'date':t==='email'?'email':t==='tel'?'tel':t==='url'?'url':'text')+'" value="'+v+'">';
-    return '<label class="f" for="f_'+f[0]+'">'+f[1]+'</label>'+input;
-  }
-  var main = FIELDS.filter(function(f){ return !f[3]; }), more = FIELDS.filter(function(f){ return f[3]; });
-  var moreFilled = more.some(function(f){ return editing[f[0]]; });
-  $('form').innerHTML = main.map(fld).join('') +
-    '<details'+(moreFilled?' open':'')+'><summary>その他（ふりがな・FAX・住所・URL・タグ）</summary>'+more.map(fld).join('')+'</details>';
-  show('edit', isNew ? '内容の確認' : '編集');
-}
-function save(){
-  FIELDS.forEach(function(f){ editing[f[0]] = $('f_'+f[0]).value.trim(); });
-  if (!editing.name && !editing.company) { alert('氏名か会社のどちらかは入れてください'); return; }
-  busy(true,'保存中…');
-  run('saveCard', editing).then(function(saved){
-    busy(false);
-    var i = cards.findIndex(function(c){ return c.id===saved.id; });
-    if (i>=0) cards[i]=saved; else cards.unshift(saved);
-    editing = null; fromShot = false; isNew = false;
-    if (qItem) { // 連続撮影の分：写真を捨てて次の名刺へ
-      qItem.state = 'saved'; qItem.front = qItem.back = null; if (qItem.mergedItem) qItem.mergedItem.front = null; qItem = null; saveQueue();
-      renderList(); nextItem(); return;
-    }
-    renderList(); openCard(saved.id);
-  }).catch(function(e){ fail(new Error((e&&e.message||e)+'\n入力内容は残っています。電波のよい所で「保存する」をもう一度押してください（二重登録にはなりません）')); });
-}
-function cancelEdit(){
-  if (qItem) { qItem = null; editing = null; fromShot = false; isNew = false; showQueue(); return; } // 確認待ちのまま残す
-  var id = editing && !isNew && editing.id; editing = null; fromShot = false; isNew = false;
-  if (id) openCard(id); else show('list');
-}
-
-/* 詳細 */
-function openCard(id){
-  current = cards.find(function(c){ return c.id===id; }); if(!current) return;
-  var c = current, rows = [];
-  function tel(n){ return String(n).split('/').map(function(x){ x=x.trim(); return '<a href="tel:'+x.replace(/[^\d+]/g,'')+'">'+esc(x)+'</a>'; }).join(' / '); }
-  if (c.tel) rows.push(['電話', tel(c.tel)]);
-  if (c.mobile) rows.push(['携帯', tel(c.mobile)]);
-  if (c.fax) rows.push(['FAX', esc(c.fax)]);
-  if (c.email) rows.push(['メール', '<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>']);
-  if (c.address) rows.push(['住所', '<a target="_blank" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.address)+'">'+(c.zip?'〒'+esc(c.zip)+' ':'')+esc(c.address)+'</a>']);
-  if (c.url) rows.push(['URL', '<a target="_blank" href="'+(/^https?:/.test(c.url)?'':'https://')+esc(c.url)+'">'+esc(c.url)+'</a>']);
-  rows.push(['交換日', esc(c.exchanged)]);
-  if (c.memo) rows.push(['メモ', esc(c.memo).replace(/\n/g,'<br>')]);
-  $('det').innerHTML = '<div class="kana">'+esc(c.kana)+'</div><h2>'+esc(c.name||'（氏名なし）')+'</h2>'+
-    '<div class="co">'+esc(c.company)+'<br>'+esc(c.department)+' '+esc(c.title)+'</div>'+
-    (c.tags ? '<div>'+c.tags.split(/\s+/).map(function(t){ return '<span class="tag">'+esc(t)+'</span>'; }).join('')+'</div>' : '')+
-    '<div class="kv">'+rows.map(function(r){ return '<div><span class="k">'+r[0]+'</span>'+r[1]+'</div>'; }).join('')+'</div>';
-  $('detImgs').innerHTML = (c.frontId||c.backId) ? '<div class="count">名刺画像を読み込み中…</div>' : '';
-  show('det', '名刺');
-  var ids = [c.frontId, c.backId].filter(Boolean);
-  Promise.all(ids.map(function(fid){ return run('getImage', fid); })).then(function(urls){
-    if (current !== c) return;
-    $('detImgs').innerHTML = urls.map(function(u){ return '<img src="'+u+'">'; }).join('');
-  }).catch(function(){ $('detImgs').innerHTML = '<div class="count">画像を開けませんでした</div>'; });
-}
-function editCurrent(){ fromShot = false; qItem = null; openEdit(current, '', []); }
-function del(){
-  if (!confirm(current.name+' さんの名刺を削除します。よろしいですか？')) return;
-  busy(true,'削除中…');
-  run('deleteCard', current.id).then(function(){
-    busy(false); cards = cards.filter(function(c){ return c.id!==current.id; });
-    renderList(); show('list');
-  }).catch(fail);
-}
-
-/* vCard（スマホの連絡先へ） */
+/* スマホの連絡先へ（vCard） */
 function vcard(){
-  var c = current;
-  function v(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1'); }
-  var nm = String(c.name||'').split(/\s+/), km = String(c.kana||'').split(/\s+/);
-  var L = ['BEGIN:VCARD','VERSION:3.0',
-    'N:'+v(nm[0])+';'+v(nm.slice(1).join(' '))+';;;', 'FN:'+v(c.name||c.company)];
-  if (c.kana) L.push('X-PHONETIC-LAST-NAME:'+v(km[0]), 'X-PHONETIC-FIRST-NAME:'+v(km.slice(1).join(' ')));
+  var c = card(S.sel), v = function(s){ return String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/([,;])/g,'\\$1'); };
+  var n = String(c.name||'').split(/\s+/), k = String(c.kana||'').split(/\s+/), L = ['BEGIN:VCARD','VERSION:3.0','N:'+v(n[0])+';'+v(n.slice(1).join(' '))+';;;','FN:'+v(nm(c))];
+  if (c.kana) L.push('X-PHONETIC-LAST-NAME:'+v(k[0]),'X-PHONETIC-FIRST-NAME:'+v(k.slice(1).join(' ')));
   if (c.company) L.push('ORG:'+v(c.company)+(c.department?';'+v(c.department):''));
   if (c.title) L.push('TITLE:'+v(c.title));
   String(c.tel||'').split('/').forEach(function(t){ if(t.trim()) L.push('TEL;TYPE=WORK,VOICE:'+t.trim()); });
@@ -535,18 +566,20 @@ function vcard(){
   if (c.email) L.push('EMAIL;TYPE=WORK:'+c.email);
   if (c.address) L.push('ADR;TYPE=WORK:;;'+v(c.address)+';;;'+v(c.zip)+';');
   if (c.url) L.push('URL:'+c.url);
-  if (c.memo) L.push('NOTE:'+v(c.memo));
+  var note = [c.place,c.topic,c.memo].filter(Boolean).join('\n'); if (note) L.push('NOTE:'+v(note));
   L.push('END:VCARD');
-  var blob = new Blob([L.join('\r\n')], {type:'text/vcard'});
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = (c.name||'contact').replace(/\s/g,'')+'.vcf';
-  document.body.appendChild(a); a.click(); a.remove();
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/vcard'})); a.download = nm(c).replace(/\s/g,'')+'.vcf'; document.body.appendChild(a); a.click(); a.remove();
 }
 
-loadQueue();
-start();
+function start(){
+  if (location.hash && applyLink(location.hash)) history.replaceState(null,'',location.pathname); // 鍵をアドレス欄・履歴に残さない
+  var c = cfg(); S.stack = [];
+  if (!c.u || !c.k || /\/dev$/.test(c.u)) { S.v = 'setup'; draw(); return; }
+  S.v = 'home'; draw(); load(); step();
+}
+loadQueue(); start();
 window.addEventListener('hashchange', function(){ if (location.hash.indexOf('k=')>=0) start(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(function(){});
 </script>
 </body>
 </html>
