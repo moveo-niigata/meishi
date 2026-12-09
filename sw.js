@@ -1,4 +1,4 @@
-const CACHE = 'meishi-2026-12-08b';
+const CACHE = 'meishi-v2-2026-12-08';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-moveo-32.png', './icon-moveo-180.png', './icon-moveo-192.png', './icon-moveo-512.png', './icon-moveo-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
